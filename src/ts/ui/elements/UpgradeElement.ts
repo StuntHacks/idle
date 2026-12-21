@@ -162,13 +162,13 @@ export class UpgradeElement extends HTMLElement {
 
             switch (this.def.type) {
                 case "additive":
-                    effect.insertAdjacentText("beforeend", ` +${Numbers.getFormatted(new Decimal(this.def.amount), 2)}`);
+                    effect.insertAdjacentText("beforeend", ` +${Numbers.getFormatted(new Decimal(this.def.amount), 3)}`);
                     break;
                 case "multiplicative":
-                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.def.amount), 2)}`);
+                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.def.amount), 3)}`);
                     break;
                 case "additive_multiplicative":
-                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.def.amount), 2)} (${useTranslation("misc.additive")})`);
+                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.def.amount), 3)} (${useTranslation("misc.additive")})`);
                     break;
             }
         }

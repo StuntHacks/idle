@@ -122,6 +122,46 @@ tool-tip.fluctuator-interval {
     text-align: center;
 }
 
+tool-tip.upgrade-node {
+    .level {
+        margin-left: 8px;
+    }
+
+    .cost-list {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .cost {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: bold;
+
+        .icons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+
+            .resource {
+                --glow: #fff2;
+            }
+        }
+    }
+
+    .resource.particle {
+        --size: 22px;
+
+        &::before,
+        &::after {
+            font-size: 15px;
+        }
+    }
+}
+
 tool-tip.footer-currency .title {
     font-weight: bold;
 }

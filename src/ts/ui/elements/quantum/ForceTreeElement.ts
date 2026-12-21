@@ -33,15 +33,19 @@ export class ForceTreeElement extends HTMLElement {
 
         for (const upgrade of this.upgrades) {
             if (!upgrade.requirements) continue;
+
             const to = positions[upgrade.id];
             if (!to) continue;
+
             for (const req of upgrade.requirements) {
                 const from = positions[req];
                 if (!from) continue;
+
                 const half = 75 / 2;
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 const sameRow = Math.abs(from.y - to.y) < 1;
                 let d: string;
+
                 if (sameRow) {
                     const leftNode = from.x < to.x ? from : to;
                     const rightNode = from.x < to.x ? to : from;
@@ -54,6 +58,7 @@ export class ForceTreeElement extends HTMLElement {
                         ? `M ${x1} ${y1} L ${x2} ${y2}`
                         : `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
                 }
+
                 path.setAttribute('d', d);
                 path.setAttribute('stroke', '#555');
                 path.setAttribute('stroke-width', '4');

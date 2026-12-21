@@ -6,6 +6,7 @@
     "unlockedAt": "Unlocked at",
     "currentEffect": "Current effect:",
     "additive": "additive",
+    "level": "Level $0/$1",
     "upgradesCompleted": "All current upgrades completed",
     "next": "Next",
     "gotIt": "Got it",
