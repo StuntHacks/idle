@@ -3,6 +3,7 @@ node_modules
 .vscode/
 *.txt
 build/index.js
+build/index.map.js
 build/index.html
 build/main.css
 testsaves/

@@ -1,4 +1,5 @@
 import { handleError } from "utils/handleError";
+import { captureErrors } from "utils/captureErrors";
 import { initGame, stopGame } from "./game_logic/Game";
 import { requireElement } from "utils/dom";
 import { useSaveHandler } from "SaveHandler/SaveHandler";
@@ -10,6 +11,7 @@ const crash = (e: unknown) => {
 
 export const main = async () => {
     // error handling
+    captureErrors(crash);
     window.addEventListener("unhandledrejection", (event) => crash(event.reason));
     window.onerror = (message, source, lineno, colno, error) => {
         crash(error ?? new Error(`${message} (${source}:${lineno}:${colno})`));
@@ -24,7 +26,7 @@ export const main = async () => {
             useSaveHandler().reloadWithoutSaving();
         });
 
-        game.start();
+        game.start().catch(crash);
         document.addEventListener("contextmenu", (e) => e.preventDefault());
     } catch (e) {
         crash(e);

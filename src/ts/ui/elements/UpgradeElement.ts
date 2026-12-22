@@ -105,6 +105,7 @@ export class UpgradeElement extends HTMLElement {
             currency: this.def.cost[0].currency,
             amount: this.getCost()
         });
+
         this.classList.toggle("disabled", !this.affordable);
         if (UI.shiftDown) this.updateCost();
     };
