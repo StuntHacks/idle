@@ -313,7 +313,7 @@
       "conversionInput": "Particle Conversion Input",
       "conversionEnergyCost": "Base Particle Conversion Energy Cost",
       "conversionEnergyScaling": "Conversion Energy Scaling",
-      "converterEfficiency": "Converter Efficiency",
+      "converterYield": "Converter Yield",
       "maxConversionInput": "Particle Conversion Input Max",
       "maxConverters": "Max Active Particle Converters",
       "hadronGain": "Hadron Gain"
@@ -357,7 +357,7 @@
           },
           "preconfinement": {
             "title": "Preconfinement",
-            "effect": "Gluons multiply converter efficiency by $0"
+            "effect": "Gluons multiply converter yield by $0"
           }
         }
       }

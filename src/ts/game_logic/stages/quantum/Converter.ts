@@ -108,7 +108,7 @@ export class ParticleConverter {
 
             while (this.acc >= interval) {
                 this.acc -= interval;
-                amount = amount.plus(this.committed.multiply(useStat("converter_efficiency").total));
+                amount = amount.plus(this.committed.multiply(useStat("converter_yield").total));
 
                 if (!start()) {
                     this.running = false;
@@ -155,10 +155,11 @@ export class ParticleConverter {
     }
 
     private updateEffect() {
+        const converterYield = useStat("converter_yield").total;
         const current = useStatHandler().getContinuousEffect(this.target);
-        const simulated = useStatHandler().getContinuousEffect(this.target, this.committed);
+        const simulated = useStatHandler().getContinuousEffect(this.target, this.committed.multiply(converterYield));
         const previewInput = this.running ? this.getCost().add(this.committed) : this.getCost();
-        const preview = useStatHandler().getContinuousEffect(this.target, previewInput);
+        const preview = useStatHandler().getContinuousEffect(this.target, previewInput.multiply(converterYield));
         if (!current || !simulated || !preview) return;
 
         const format = (value: Decimal) => Numbers.getFormatted(
