@@ -77,13 +77,11 @@ export type AnyUpgradeDef = UpgradeDef | ContinuousUpgradeDef;
 
 export interface SavedUpgrade {
     id: string;
-    accessor: string;
     levels: number;
 }
 
 export interface SavedContinuousUpgrade {
     id: string;
-    accessor: string;
     spent: Decimal;
 }
 

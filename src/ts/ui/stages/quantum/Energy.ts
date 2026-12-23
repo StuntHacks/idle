@@ -1,9 +1,9 @@
 import upgrades from "game_logic/data/upgrades.json";
 import { useSave } from "SaveHandler/SaveHandler";
-import { useStatHandler } from "game_logic/StatHandler";
 import { requireElement } from "utils/dom";
 import { TranslatedElement } from "ui/elements/TranslatedElement";
 import { UpgradeElement } from "ui/elements/UpgradeElement";
+import { UpgradeDef } from "types/SaveFile";
 
 export class EnergyUI {
     private static energyUpgradesElement: HTMLDivElement;
@@ -31,11 +31,8 @@ export class EnergyUI {
     }
 
     private static populateUpgrades() {
-        for (let upgrade of upgrades.quantum.energy.upgrades) {
-            const element = document.createElement("stat-upgrade");
-            element.setAttribute("namespace", "quantum.energy.upgrades");
-            element.setAttribute("upgrade", upgrade.id);
-            element.setAttribute("levels", useStatHandler().getUpgradeLevel(upgrade.id) + "");
+        for (let upgrade of upgrades.quantum.energy.upgrades as unknown as UpgradeDef[]) {
+            const element = new UpgradeElement(upgrade);
             this.energyUpgradesElement.appendChild(element);
             this.upgradeElements.push(element as UpgradeElement);
         }

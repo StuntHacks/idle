@@ -38,7 +38,7 @@ export class QuantumFluctuator {
     }
 
     public tryUpgrade() {
-        useStatHandler().gainUpgrade("quantum.energy.fluctuators", this.upgradeDef.id, true);
+        useStatHandler().gainUpgrade(this.upgradeDef.id, true);
         this.element.setInterval(this.getInterval());
         this.updateCost();
     }
@@ -116,7 +116,7 @@ export class QuantumFluctuator {
         this.element.setUpgradeCallback(this.tryUpgrade.bind(this));
         this.index = index;
         this.field = field;
-        this.upgradeDef = useStatHandler().getUpgradeDef("quantum.energy.fluctuators", `fluctuator_interval_multiplier_${index}`) as UpgradeDef;
+        this.upgradeDef = useStatHandler().getUpgradeDef(`fluctuator_interval_multiplier_${index}`) as UpgradeDef;
         this.element.setInterval(this.getInterval());
         this.updateCost();
 

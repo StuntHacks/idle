@@ -103,7 +103,7 @@ export class ForceTreeElement extends HTMLElement {
         this.sectionElement = requireChild(this, ".section");
         this.connectionElement = requireChild<SVGElement>(this, "svg.connections");
         const data = upgradeData.quantum.forces[this.className as "strong" | "weak" | "electromagnetic"];
-        this.upgrades = data?.upgrades as UpgradeDef[];
+        this.upgrades = data?.upgrades as unknown as UpgradeDef[];
         this.layout = data?.layout;
         this.populateUpgrades();
         this.drawConnections();

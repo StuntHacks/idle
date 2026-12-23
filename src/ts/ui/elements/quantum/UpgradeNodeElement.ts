@@ -1,17 +1,15 @@
 import { UpgradeDef } from "types/SaveFile";
 import { IconElement } from "../IconElement";
 import { useStat, useStatHandler } from "game_logic/StatHandler";
-import { useTranslation, useTranslator } from "i18n/i18n";
+import { useTranslation } from "i18n/i18n";
 import { Numbers } from "numbers/numbers";
 import Decimal from "break_eternity.js";
-import { Cost, CostCurrency, useCurrency } from "game_logic/currencies/Currencies";
-import { Energy } from "game_logic/currencies/inferred/Energy";
+import { Cost, CostCurrency, useCurrency, useCurrencyHandler } from "game_logic/currencies/Currencies";
 import { QuarkFilter, QuarkPool } from "game_logic/currencies/QuarkPool";
-import { useFlag } from "SaveHandler/SaveHandler";
 import { ToolTip } from "../ToolTip";
+import { GenericUpgradeElement } from "../abstract/GenericUpgradeElement";
 
-export class UpgradeNodeElement extends HTMLElement {
-    private upgrade: UpgradeDef;
+export class UpgradeNodeElement extends GenericUpgradeElement {
     private tooltip?: ToolTip;
     private levelElement?: HTMLSpanElement;
     private costListElement?: HTMLDivElement;
@@ -22,16 +20,8 @@ export class UpgradeNodeElement extends HTMLElement {
         this.upgrade = upgrade;
     }
 
-    public getCurrentLevel(): number {
-        return useStatHandler().getUpgradeLevel(this.upgrade.id);
-    }
-
-    public isCompleted(level: number): boolean {
-        if (this.upgrade.type === "flag") {
-            return useFlag(this.upgrade.target);
-        }
-
-        return useStatHandler().getRemainingLevels(this.upgrade, level) === 0;
+    public buy = (amount: number = 1) => {
+        return amount;
     }
 
     private renderCost(costs: Cost[]) {
@@ -112,7 +102,7 @@ export class UpgradeNodeElement extends HTMLElement {
         if (!this.tooltip || !this.levelElement || !this.costListElement) return;
 
         const level = this.getCurrentLevel();
-        const completed = this.isCompleted(level);
+        const completed = this.isCompleted();
         const state = `${level}:${completed}`;
         if (state === this.lastRendered) return;
         this.lastRendered = state;

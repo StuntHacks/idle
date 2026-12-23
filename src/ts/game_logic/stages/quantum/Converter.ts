@@ -121,7 +121,7 @@ export class ParticleConverter {
         this.element.setRunning(this.running);
 
         if (amount.gt(0)) {
-            useStatHandler().feed("quantum.energy.converters", this.target, amount);
+            useStatHandler().feed(this.target, amount);
         }
 
         useSave((s) => {
@@ -155,10 +155,10 @@ export class ParticleConverter {
     }
 
     private updateEffect() {
-        const current = useStatHandler().getContinuousEffect("quantum.energy.converters", this.target);
-        const simulated = useStatHandler().getContinuousEffect("quantum.energy.converters", this.target, this.committed);
+        const current = useStatHandler().getContinuousEffect(this.target);
+        const simulated = useStatHandler().getContinuousEffect(this.target, this.committed);
         const previewInput = this.running ? this.getCost().add(this.committed) : this.getCost();
-        const preview = useStatHandler().getContinuousEffect("quantum.energy.converters", this.target, previewInput);
+        const preview = useStatHandler().getContinuousEffect(this.target, previewInput);
         if (!current || !simulated || !preview) return;
 
         const format = (value: Decimal) => Numbers.getFormatted(

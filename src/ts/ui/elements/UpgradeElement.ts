@@ -4,16 +4,11 @@ import { UpgradeDef } from "types/SaveFile";
 import Decimal from "break_eternity.js";
 import { useCurrencyHandler } from "game_logic/currencies/Currencies";
 import { Numbers } from "numbers/numbers";
-import { useFlag } from "SaveHandler/SaveHandler";
 import { useStat, useStatHandler } from "game_logic/StatHandler";
-import { requireAttribute } from "utils/dom";
 import { UI } from "ui/UI";
+import { GenericUpgradeElement } from "./abstract/GenericUpgradeElement";
 
-export class UpgradeElement extends HTMLElement {
-    private def!: UpgradeDef;
-    private namespace!: string;
-    private affordable: boolean = false;
-
+export class UpgradeElement extends GenericUpgradeElement {
     private detailsElement!: HTMLDivElement;
     private costElement!: HTMLSpanElement;
     private costText!: Text;
@@ -22,37 +17,19 @@ export class UpgradeElement extends HTMLElement {
     private currentEffectElement?: HTMLSpanElement;
     private tooltip?: HTMLElement;
 
-    constructor() {
+    constructor(upgrade: UpgradeDef) {
         super();
-    }
-
-    private getCurrentLevel(): number {
-        return useStatHandler().getUpgradeLevel(this.def.id);
-    }
-
-    public isCompleted(): boolean {
-        if (this.def.type === "flag") {
-            return useFlag(this.def.target);
-        }
-        return this.def.levels != null && this.getCurrentLevel() >= this.def.levels;
-    }
-
-    public canAfford(): boolean {
-        return this.affordable;
-    }
-
-    private getCost(amount: number = 1): Decimal {
-        return useStatHandler().calculateCost(this.def, this.getCurrentLevel(), amount)[0].amount;
+        this.upgrade = upgrade;
     }
 
     private updateCost() {
         let amount = 1;
         if (UI.shiftDown && !this.isCompleted()) {
-            amount = Math.max(useStatHandler().getAffordableLevels(this.def, this.getCurrentLevel()), 1);
+            amount = Math.max(useStatHandler().getAffordableLevels(this.upgrade, this.getCurrentLevel()), 1);
         }
 
         const cost = this.getCost(amount);
-        const text = this.def.cost[0].currency === "energy"
+        const text = this.upgrade.cost[0].currency === "energy"
             ? Energy.getFormatted(cost, undefined, "ceil")
             : Numbers.getFormatted(cost, undefined, undefined, "ceil");
 
@@ -75,15 +52,15 @@ export class UpgradeElement extends HTMLElement {
         this.tooltip.hidden = this.getCurrentLevel() === 0;
 
         const level = this.getCurrentLevel();
-        const effect = useStatHandler().getUpgradeEffect(this.def, level);
-        const label = useTranslation(useStat(this.def.target)?.title);
+        const effect = useStatHandler().getUpgradeEffect(this.upgrade, level);
+        const label = useTranslation(useStat(this.upgrade.target)?.title);
 
         if (effect === null) {
             this.currentEffectElement.innerText = useTranslation("misc.noEffect");
             return;
         }
 
-        switch (this.def.type) {
+        switch (this.upgrade.type) {
             case "additive":
                 this.currentEffectElement.innerText = `${label} +${Numbers.getFormatted(effect, 2)}`;
                 break;
@@ -96,13 +73,13 @@ export class UpgradeElement extends HTMLElement {
 
     private updateLevels() {
         if (this.levelsElement) {
-            this.levelsElement.innerText = `${this.getCurrentLevel()}/${this.def.levels}`;
+            this.levelsElement.innerText = `${this.getCurrentLevel()}/${this.upgrade.levels}`;
         }
     }
 
     private checkCost = () => {
         this.affordable = useCurrencyHandler().canAfford({
-            currency: this.def.cost[0].currency,
+            currency: this.upgrade.cost[0].currency,
             amount: this.getCost()
         });
 
@@ -117,7 +94,7 @@ export class UpgradeElement extends HTMLElement {
     public buy = (amount: number = 1) => {
         if (this.isCompleted()) return;
 
-        const result = useStatHandler().gainUpgrade(this.namespace, this.def.id, true, amount);
+        const result = useStatHandler().gainUpgrade(this.upgrade.id, true, amount);
         if (!result) return;
 
         this.updateCost();
@@ -135,55 +112,51 @@ export class UpgradeElement extends HTMLElement {
     }
 
     connectedCallback() {
-        const id = requireAttribute(this, "upgrade");
-        this.namespace = requireAttribute(this, "namespace");
-        this.def = useStatHandler().getUpgradeDef(this.namespace, id) as UpgradeDef;
-
         this.detailsElement = document.createElement("div");
         this.detailsElement.classList.add("details");
 
         const title = document.createElement("span");
-        title.innerText = useTranslation(this.def.title);
+        title.innerText = useTranslation(this.upgrade.title);
         this.detailsElement.appendChild(title);
 
         const effect = document.createElement("span");
         effect.classList.add("effect");
 
-        if (this.def.effect) {
-            effect.innerText = useTranslation(this.def.effect);
+        if (this.upgrade.effect) {
+            effect.innerText = useTranslation(this.upgrade.effect);
         }
 
-        if (this.def.type !== "flag") {
-            if (this.def.effect) {
+        if (this.upgrade.type !== "flag") {
+            if (this.upgrade.effect) {
                 effect.insertAdjacentHTML("beforeend", "<br />");
             }
 
-            const statTitle = useStat(this.def.target)?.title ?? this.def.target;
+            const statTitle = useStat(this.upgrade.target)?.title ?? this.upgrade.target;
             effect.insertAdjacentText("beforeend", useTranslation(statTitle));
 
-            switch (this.def.type) {
+            switch (this.upgrade.type) {
                 case "additive":
-                    effect.insertAdjacentText("beforeend", ` +${Numbers.getFormatted(new Decimal(this.def.amount), 3)}`);
+                    effect.insertAdjacentText("beforeend", ` +${Numbers.getFormatted(new Decimal(this.upgrade.amount), 3)}`);
                     break;
                 case "multiplicative":
-                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.def.amount), 3)}`);
+                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.upgrade.amount), 3)}`);
                     break;
                 case "additive_multiplicative":
-                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.def.amount), 3)} (${useTranslation("misc.additive")})`);
+                    effect.insertAdjacentText("beforeend", ` x${Numbers.getFormatted(new Decimal(this.upgrade.amount), 3)} (${useTranslation("misc.additive")})`);
                     break;
             }
         }
 
         this.detailsElement.appendChild(effect);
 
-        if (this.def.levels) {
+        if (this.upgrade.levels) {
             this.levelsElement = document.createElement("span");
             this.levelsElement.classList.add("amount");
             this.detailsElement.appendChild(this.levelsElement);
             this.updateLevels();
         }
 
-        if (this.def.type !== "flag") {
+        if (this.upgrade.type !== "flag") {
             this.tooltip = document.createElement("tool-tip");
             this.tooltip.setAttribute("center", "");
             this.tooltip.setAttribute("orientation", "bottom");
@@ -210,7 +183,7 @@ export class UpgradeElement extends HTMLElement {
             this.classList.add("completed");
         }
 
-        useCurrencyHandler().registerCallback(this.checkCost, this.def.cost[0].currency);
+        useCurrencyHandler().registerCallback(this.checkCost, this.upgrade.cost[0].currency);
 
         this.appendChild(this.detailsElement);
         this.appendChild(this.costElement);

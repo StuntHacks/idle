@@ -2,7 +2,6 @@ import statsData from "./data/stats.json";
 import upgradesData from "game_logic/data/upgrades.json";
 import { AnyUpgradeDef, ContinuousUpgradeDef, UpgradeDef, SavedContinuousUpgrade } from "types/SaveFile";
 import Decimal from "break_eternity.js";
-import get from "lodash/get";
 import { useFlag, useSaveHandler } from "SaveHandler/SaveHandler";
 import { Logger } from "utils/Logger";
 import { Cost, CurrencyHandler, useCurrencyHandler } from "./currencies/Currencies";
@@ -12,11 +11,10 @@ const stats = statsData as StatData;
 
 class StatHandler {
     private stats: Stats = {};
+    private upgradeDefs = new Map<string, AnyUpgradeDef>();
 
-    public getUpgradeDef(namespace: string, id: string): AnyUpgradeDef | null {
-        const list: AnyUpgradeDef[] | undefined = get(upgradesData, namespace);
-        if (!Array.isArray(list)) return null;
-        return list.find((u) => u.id === id) ?? null;
+    public getUpgradeDef(id: string): AnyUpgradeDef | null {
+        return this.upgradeDefs.get(id) ?? null;
     }
 
     public getUpgradeLevel(id: string): number {
@@ -34,12 +32,12 @@ class StatHandler {
         const savedContinuous = save.getContinuousUpgrades();
 
         const relevant = savedUpgrades.flatMap((saved) => {
-            const def = this.getUpgradeDef(saved.accessor, saved.id);
+            const def = this.getUpgradeDef(saved.id);
             return def?.target === stat && !def.continuous ? [{ saved, def: def as UpgradeDef }] : [];
         });
 
         const relevantContinuous = savedContinuous.flatMap((saved) => {
-            const def = this.getUpgradeDef(saved.accessor, saved.id);
+            const def = this.getUpgradeDef(saved.id);
             return def?.target === stat && def.continuous ? [{ saved: saved as SavedContinuousUpgrade, def: def as ContinuousUpgradeDef }] : [];
         });
 
@@ -143,10 +141,10 @@ class StatHandler {
         return amount;
     }
 
-    private static parseUpgrades(data: unknown) {
+    private parseUpgrades(data: unknown) {
         if (Array.isArray(data)) {
             for (const entry of data) {
-                StatHandler.parseUpgrades(entry);
+                this.parseUpgrades(entry);
             }
             return;
         }
@@ -154,9 +152,17 @@ class StatHandler {
         if (typeof data !== "object" || data === null) return;
 
         const def = data as Partial<UpgradeDef>;
+        if (typeof def.id === "string") {
+            if (this.upgradeDefs.has(def.id)) {
+                throw new Error(`Duplicate upgrade id ${def.id}`);
+            }
+
+            this.upgradeDefs.set(def.id, data as AnyUpgradeDef);
+        }
+
         if (!Array.isArray(def.cost)) {
             for (const value of Object.values(data)) {
-                StatHandler.parseUpgrades(value);
+                this.parseUpgrades(value);
             }
             return;
         }
@@ -183,8 +189,8 @@ class StatHandler {
         }
     }
 
-    public feed(namespace: string, id: string, amount: Decimal): void {
-        const def = this.getUpgradeDef(namespace, id);
+    public feed(id: string, amount: Decimal): void {
+        const def = this.getUpgradeDef(id);
         if (!def?.continuous) {
             Logger.error("StatHandler", `"${id}" is not a continuous upgrade`);
             return;
@@ -194,7 +200,7 @@ class StatHandler {
         const index = saved.findIndex((u) => u.id === id);
 
         if (index === -1) {
-            saved.push({ id, accessor: namespace, spent: amount });
+            saved.push({ id, spent: amount });
         } else {
             saved[index].spent = saved[index].spent.plus(amount);
         }
@@ -202,8 +208,8 @@ class StatHandler {
         this.update(def.target);
     }
 
-    public getContinuousEffect(namespace: string, id: string, additional: Decimal = new Decimal(0)): Decimal | null {
-        const def = this.getUpgradeDef(namespace, id);
+    public getContinuousEffect(id: string, additional: Decimal = new Decimal(0)): Decimal | null {
+        const def = this.getUpgradeDef(id);
         if (!def?.continuous) return null;
 
         const curveFn = curves[def.curve];
@@ -215,14 +221,13 @@ class StatHandler {
     }
 
     public gainUpgrade(
-        namespace: string,
         id: string,
         purchase: boolean = false,
         amount: number = 1
     ): boolean {
-        const def = this.getUpgradeDef(namespace, id);
+        const def = this.getUpgradeDef(id);
         if (!def) {
-            Logger.error("StatHandler", `Upgrade "${id}" not found in "${namespace}"`);
+            Logger.error("StatHandler", `Upgrade "${id}" not found`);
             return false;
         }
 
@@ -267,7 +272,7 @@ class StatHandler {
         if (purchase && !useCurrencyHandler().spend(cost)) return false;
 
         if (!existing) {
-            savedUpgrades.push({ id: normalDef.id, accessor: namespace, levels: actualAmount });
+            savedUpgrades.push({ id: normalDef.id, levels: actualAmount });
         } else {
             savedUpgrades[index].levels = currentLevel + actualAmount;
         }
@@ -277,7 +282,7 @@ class StatHandler {
     }
 
     constructor() {
-        StatHandler.parseUpgrades(upgradesData);
+        this.parseUpgrades(upgradesData);
 
         for (const stat in stats) {
             const def = stats[stat];
