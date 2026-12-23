@@ -12,6 +12,7 @@ import { GenericUpgradeElement } from "../abstract/GenericUpgradeElement";
 export class UpgradeNodeElement extends GenericUpgradeElement {
     private tooltip?: ToolTip;
     private levelElement?: HTMLSpanElement;
+    private requirementsElement?: HTMLDivElement;
     private costListElement?: HTMLDivElement;
     private lastRendered?: string;
     private requirementsMet: boolean = false;
@@ -51,7 +52,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     }
 
     public updateTooltip() {
-        if (!this.tooltip || !this.levelElement || !this.costListElement) return;
+        if (!this.tooltip || !this.levelElement || !this.requirementsElement || !this.costListElement) return;
 
         const renderCost = (costs: Cost[]) => {
             if (!this.costListElement) return;
@@ -127,9 +128,28 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
             }
         };
 
+        const getRequirements = () => {
+            const handler = useStatHandler();
+            if (handler.checkRequirements(this.upgrade)) return [];
+
+            const mode = this.upgrade.requirementMode ?? "allFull";
+            const any = mode === "any" || mode === "anyFull";
+            const full = mode === "allFull" || mode === "anyFull";
+
+            const lines = handler.getUnmetRequirements(this.upgrade).map((id) => {
+                const def = handler.getUpgradeDef(id);
+                const title = def ? useTranslation(def.title) : id;
+                const levels = full && def && !def.continuous ? def.levels : undefined;
+                return levels ? `${title} ${handler.getUpgradeLevel(id)} / ${levels}` : title;
+            });
+
+            return [useTranslation(any && lines.length > 1 ? "misc.requiresAny" : "misc.requires"), ...lines];
+        };
+
         const level = this.getCurrentLevel();
         const completed = this.isCompleted();
-        const state = `${level}:${completed}`;
+        const requirements = completed ? [] : getRequirements();
+        const state = `${level}:${completed}:${requirements.join()}`;
         if (state === this.lastRendered) return;
         this.lastRendered = state;
 
@@ -137,6 +157,14 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         if (this.upgrade.levels) {
             this.levelElement.innerText = `${level} / ${String(this.upgrade.levels)}`;
         }
+
+        this.requirementsElement.hidden = requirements.length === 0;
+        this.requirementsElement.replaceChildren(...requirements.map((text, i) => {
+            const line = document.createElement("span");
+            line.classList.toggle("flavor-text", i > 0);
+            line.innerText = text;
+            return line;
+        }));
 
         if (completed) {
             this.costListElement.hidden = true;
@@ -216,6 +244,10 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
                 effect.innerText = line;
                 tooltip.appendChild(effect);
             }
+
+            this.requirementsElement = document.createElement("div");
+            this.requirementsElement.classList.add("requirements");
+            tooltip.appendChild(this.requirementsElement);
 
             this.costListElement = document.createElement("div");
             this.costListElement.classList.add("cost-list");

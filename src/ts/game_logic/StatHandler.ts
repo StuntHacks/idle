@@ -34,25 +34,26 @@ class StatHandler {
     }
 
     public checkRequirements(def: AnyUpgradeDef): boolean {
-        const requirements = (def.requirements ?? []).map((id) => this.getUpgradeDef(id));
-
+        const requirements = def.requirements ?? [];
         if (requirements.length === 0) return true;
 
-        const mode = def.requirementMode ?? "allFull";
-        const full = mode === "allFull" || mode === "anyFull";
+        const unmet = this.getUnmetRequirements(def).length;
+        return def.requirementMode === "any" || def.requirementMode === "anyFull"
+            ? unmet < requirements.length
+            : unmet === 0;
+    }
 
-        const isMet = (requirement: AnyUpgradeDef | null): boolean => {
-            if (!requirement) return false;
-            if (requirement.type === "flag") return useFlag(requirement.target);
-            if (requirement.continuous) return false;
+    public getUnmetRequirements(def: AnyUpgradeDef): string[] {
+        const full = def.requirementMode !== "all" && def.requirementMode !== "any";
 
-            const level = this.getUpgradeLevel(requirement.id);
-            return full ? this.getRemainingLevels(requirement, level) === 0 : level > 0;
-        };
+        return (def.requirements ?? []).filter((id) => {
+            const requirement = this.getUpgradeDef(id);
+            if (!requirement || requirement.continuous) return true;
+            if (requirement.type === "flag") return !useFlag(requirement.target);
 
-        return mode === "any" || mode === "anyFull"
-            ? requirements.some(isMet)
-            : requirements.every(isMet);
+            const level = this.getUpgradeLevel(id);
+            return full ? this.getRemainingLevels(requirement, level) > 0 : level === 0;
+        });
     }
 
     public update(stat: string) {

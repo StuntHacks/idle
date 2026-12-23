@@ -127,6 +127,17 @@ tool-tip.upgrade-node {
         margin-left: 8px;
     }
 
+    .requirements {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 16px;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
     .cost-list {
         display: flex;
         flex-direction: column;

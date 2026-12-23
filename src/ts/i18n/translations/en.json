@@ -7,6 +7,8 @@
     "currentEffect": "Current effect:",
     "additive": "additive",
     "level": "Level $0/$1",
+    "requires": "Requires:",
+    "requiresAny": "Requires one of:",
     "upgradesCompleted": "All current upgrades completed",
     "next": "Next",
     "gotIt": "Got it",
