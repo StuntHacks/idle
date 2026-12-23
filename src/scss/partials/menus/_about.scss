@@ -99,13 +99,13 @@
         z-index: 1;
         position: absolute;
         top: 0;
-        left: 0;
-        width: 100%;
+        left: -100%;
+        width: 200%;
         height: 100%;
         content: "";
-        background: linear-gradient(135deg, #5865F2 0%, #313cac 100%);
+        background: linear-gradient(135deg, #5865F2 0%, #313cac 50%, #5865F2 100%);
         opacity: 0;
-        transition: opacity 150ms;
+        transition: opacity 150ms, left 150ms;
       }
 
       svg-icon {
@@ -124,6 +124,10 @@
         &::before {
           opacity: 1;
         }
+      }
+
+      &:active::before {
+        left: 0;
       }
     }
 
