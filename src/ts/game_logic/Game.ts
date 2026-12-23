@@ -59,10 +59,6 @@ class Game {
         const offlineGap = Math.max(0, now - (useSave().timestamp ?? now));
         const noOfflineTime = useSettings().gameplay.settings.noOfflineTime?.value;
 
-        if (noOfflineTime) {
-            useSave((save) => save.startTime += offlineGap);
-        }
-
         if (!noOfflineTime && offlineGap > 5000) {
             await this.calculateOfflineProgress(offlineGap);
         } else {
@@ -125,6 +121,7 @@ class Game {
     }
 
     private tick(tickLength: number) {
+        useSave((save) => save.runTime += tickLength);
         for (const stage of this.stages) {
             stage.update(tickLength, this.catchingUp);
         }

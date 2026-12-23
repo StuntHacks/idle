@@ -1,7 +1,7 @@
 import Decimal from "break_eternity.js";
 import { SaveCurrency, SavedContinuousUpgrade, SavedUpgrade, SaveFile } from "types/SaveFile";
 
-export const getDefaultSave = (): Omit<SaveFile, "version" | "startTime" | "timestamp"> => ({
+export const getDefaultSave = (): Omit<SaveFile, "version" | "startTime" | "runTime" | "timestamp"> => ({
     currencies: {
         normal: [] as SaveCurrency[],
         inferred: [] as SaveCurrency[],

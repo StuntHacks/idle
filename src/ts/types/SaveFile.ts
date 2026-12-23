@@ -7,6 +7,7 @@ export interface SaveFile {
     version: typeof SAVE_FILE_VERSION;
     gameVersion?: string;
     startTime: number;
+    runTime: number;
     timestamp: number;
     currencies: {
         normal: SaveCurrency[];

@@ -10,7 +10,7 @@ export class GameTimeElement extends HTMLElement {
     }
 
     private update = () => {
-        const elapsed = Date.now() - useSave().startTime;
+        const elapsed = useSave().runTime;
         const second = Math.floor(elapsed / 1000);
         if (second !== this.lastSecond) {
             this.lastSecond = second;
