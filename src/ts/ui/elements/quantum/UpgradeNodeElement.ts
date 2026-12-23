@@ -15,6 +15,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     private costListElement?: HTMLDivElement;
     private lastRendered?: string;
     private requirementsMet: boolean = false;
+    private tapped: boolean = false;
 
     constructor(upgrade: UpgradeDef) {
         super();
@@ -164,7 +165,10 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         ));
 
         this.addEventListener("mouseenter", () => this.updateTooltip());
-        this.addEventListener("touchstart", () => this.updateTooltip(), { passive: true });
+        this.addEventListener("touchstart", () => {
+            this.tapped = !this.tooltip?.isOpen();
+            this.updateTooltip();
+        }, { passive: true });
 
         const createTooltip = () => {
             const tooltip = document.createElement("tool-tip") as ToolTip;
@@ -226,7 +230,11 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
         this.updateFill();
         this.checkAffordable();
-        this.addEventListener("click", (e) => this.buy(e.shiftKey ? -1 : 1));
+        this.addEventListener("click", (e) => {
+            const ignore = this.tapped && (e as PointerEvent).pointerType !== "mouse";
+            this.tapped = false;
+            if (!ignore) this.buy(e.shiftKey ? -1 : 1);
+        });
 
         for (const cost of this.upgrade.cost) {
             useCurrencyHandler().registerCallback(this.checkAffordable, cost.currency);

@@ -22,6 +22,10 @@ export class ToolTip extends HTMLElement {
     private tipWidth: number = 0;
     private tipHeight: number = 0;
 
+    public isOpen(): boolean {
+        return this.hovering;
+    }
+
     private show() {
         if (activeTooltip && activeTooltip !== this) {
             activeTooltip.hide();
