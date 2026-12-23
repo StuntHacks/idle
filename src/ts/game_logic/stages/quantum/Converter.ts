@@ -18,7 +18,7 @@ export class ParticleConverter {
     private baseInterval: number;
     private input: Decimal = new Decimal(1);
     private committed: Decimal = new Decimal(0);
-    private energyCost: Decimal = new Decimal(0);
+    private getEnergyCost: () => Decimal;
     private enabled: boolean = false;
     private locked: boolean = true;
     private running: boolean = false;
@@ -91,9 +91,10 @@ export class ParticleConverter {
         let amount = new Decimal(0);
 
         const start = (): boolean => {
-            if (!quarks.canAfford(quarkCost) || !energy.canSpend(this.energyCost)) return false;
+            const energyCost = this.getEnergyCost();
+            if (!quarks.canAfford(quarkCost) || !energy.canSpend(energyCost)) return false;
             quarks.spend(quarkCost);
-            energy.spend(this.energyCost);
+            energy.spend(energyCost);
             this.committed = input;
             return true;
         };
@@ -148,9 +149,8 @@ export class ParticleConverter {
         return [{ filter: { colors: [this.color] }, amount: this.getCost() }];
     }
 
-    public setInput(input: Decimal, energyCost: Decimal) {
+    public setInput(input: Decimal) {
         this.input = input;
-        this.energyCost = energyCost;
         this.updateCost();
     }
 
@@ -186,8 +186,9 @@ export class ParticleConverter {
         this.element.setCostText(Numbers.getFormatted(value, 0, { upper: "1e4" }));
     }
 
-    constructor(index: number, element: ConverterElement, callback: (index: number) => void, acc?: number) {
+    constructor(index: number, element: ConverterElement, callback: (index: number) => void, getEnergyCost: () => Decimal, acc?: number) {
         this.element = element;
+        this.getEnergyCost = getEnergyCost;
         this.element.setToggleCallback(() => this.callback(this.index));
         this.color = this.element.className;
         const config = constants.quantum.converters[this.color as keyof typeof constants.quantum.converters];
