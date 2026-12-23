@@ -11,7 +11,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
+    padding: 76px 0;
+    overflow: hidden auto;
+
+    > * {
+      flex: none;
+    }
 
     #title-wave {
       position: relative;
@@ -80,6 +86,47 @@
       margin-top: 1.5rem;
     }
 
+    .discord {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      position: relative;
+      overflow: hidden;
+      --color: #1d1d1d;
+      color: #717cef;
+
+      &::before {
+        z-index: 1;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        content: "";
+        background: linear-gradient(135deg, #5865F2 0%, #313cac 100%);
+        opacity: 0;
+        transition: opacity 150ms;
+      }
+
+      svg-icon {
+        --size: 1.5rem;
+      }
+
+      svg-icon,
+      translated-string {
+        position: relative;
+        z-index: 2;
+      }
+
+      &:hover {
+        color: #fff;
+
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+
     .icon-credits {
       color: #aaa;
       text-align: center;
@@ -97,7 +144,7 @@
 }
 
 #tab-about.slide-in .tab[data-tab="about"] {
-  * {
+  > * {
     animation: move-credits-up 0.5s ease-out forwards;
 
     @keyframes move-credits-up {

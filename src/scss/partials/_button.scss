@@ -11,8 +11,9 @@
     background-color: var(--color);
     color: #fff;
     cursor: pointer;
-    transition: background-color 150ms;
+    transition: background-color 150ms, color 150ms;
     user-select: none;
+    text-decoration: none;
 
     &:hover {
         background-color: var(--hover);
