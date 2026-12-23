@@ -189,7 +189,9 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
             if (this.upgrade.type !== "flag") {
                 const statTitle = useTranslation(useStat(this.upgrade.target)?.title ?? this.upgrade.target);
-                const amount = Numbers.getFormatted(new Decimal(this.upgrade.amount), 3);
+                const value = new Decimal(this.upgrade.amount);
+                const inverse = this.upgrade.target === "conversion_speed" && this.upgrade.type === "multiplicative";
+                const amount = Numbers.getFormatted(inverse ? new Decimal(1).div(value) : value, 3);
 
                 switch (this.upgrade.type) {
                     case "additive":
