@@ -27,7 +27,21 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         if (!result) return;
 
         this.checkAffordable();
+        this.updateFill();
         this.updateTooltip();
+    }
+
+    private updateFill() {
+        const levels = this.upgrade.levels ?? 1;
+        const leveled = this.upgrade.type !== "flag" && levels > 1;
+
+        this.classList.toggle("bought", this.isCompleted());
+        this.classList.toggle("leveled", leveled);
+
+        if (leveled) {
+            const progress = Math.min(this.getCurrentLevel() / levels, 1);
+            this.style.setProperty("--level-progress", `${progress * 100}%`);
+        }
     }
 
     public updateTooltip() {
@@ -131,7 +145,8 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     private checkAffordable = () => {
         if (!this.upgrade?.cost) return;
 
-        this.affordable = useCurrencyHandler().canAfford(this.upgrade.cost);
+        const cost = useStatHandler().calculateCost(this.upgrade, this.getCurrentLevel(), 1);
+        this.affordable = useCurrencyHandler().canAfford(cost);
         this.classList.toggle("affordable", this.affordable);
     }
 
@@ -202,10 +217,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
         createTooltip();
 
-        if (this.isCompleted()) {
-            this.classList.add("bought");
-        }
-
+        this.updateFill();
         this.checkAffordable();
         this.addEventListener("click", (e) => this.buy(e.shiftKey ? -1 : 1));
 
