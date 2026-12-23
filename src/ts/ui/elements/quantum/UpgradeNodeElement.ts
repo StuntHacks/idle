@@ -21,85 +21,91 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     }
 
     public buy = (amount: number = 1) => {
-        return amount;
-    }
+        if (this.isCompleted()) return;
 
-    private renderCost(costs: Cost[]) {
-        if (!this.costListElement) return;
-        this.costListElement.replaceChildren();
+        const result = useStatHandler().gainUpgrade(this.upgrade.id, true, amount);
+        if (!result) return;
 
-        const getRows = (costs: Cost[]) => {
-            const rows = [];
-
-            const getQuarkIcons = (filter: QuarkFilter): string[] => {
-                const classes = ["particle", "quark"];
-                classes.push(filter.flavors?.length === 1 ? filter.flavors[0] : "main");
-
-                if (filter.colors?.length === 1 && QuarkPool.COLORS.includes(filter.colors[0])) {
-                    classes.push(filter.colors[0]);
-                }
-
-                return classes;
-            };
-
-            const getRow = (currency: CostCurrency, amount: Decimal) => {
-                if (typeof currency !== "string") {
-                    return {
-                        icons: currency.quarks.map((filter) => getQuarkIcons(filter)),
-                        text: Numbers.getFormatted(amount, undefined, undefined, "ceil"),
-                        quarks: true
-                    };
-                }
-
-                const found = useCurrency(currency);
-                return {
-                    icons: found && !found.inferred ? [found.className.split(" ")] : [],
-                    text: Numbers.getFormatted(amount, undefined, undefined, "ceil"),
-                    quarks: false
-                };
-            };
-
-            for (const { currency, amount } of costs) {
-                const row = getRow(currency, amount);
-                const match = row.quarks ? rows.find((r) => r.quarks && r.text === row.text) : undefined;
-
-                if (match) {
-                    match.icons.push(...row.icons);
-                } else {
-                    rows.push(row);
-                }
-            }
-
-            return rows;
-        };
-
-        for (const row of getRows(costs)) {
-            const line = document.createElement("div");
-            line.classList.add("cost");
-
-            if (row.icons.length > 0) {
-                const icons = document.createElement("div");
-                icons.classList.add("icons");
-
-                for (const classes of row.icons) {
-                    const icon = document.createElement("div");
-                    icon.classList.add("resource", ...classes);
-                    icons.appendChild(icon);
-                }
-
-                line.appendChild(icons);
-            }
-
-            const text = document.createElement("span");
-            text.innerText = row.text;
-            line.appendChild(text);
-
-            this.costListElement.appendChild(line);
-        }
+        this.checkAffordable();
+        this.updateTooltip();
     }
 
     public updateTooltip() {
         if (!this.tooltip || !this.levelElement || !this.costListElement) return;
+
+        const renderCost = (costs: Cost[]) => {
+            if (!this.costListElement) return;
+            this.costListElement.replaceChildren();
+
+            const getRows = (costs: Cost[]) => {
+                const rows = [];
+
+                const getQuarkIcons = (filter: QuarkFilter): string[] => {
+                    const classes = ["particle", "quark"];
+                    classes.push(filter.flavors?.length === 1 ? filter.flavors[0] : "main");
+
+                    if (filter.colors?.length === 1 && QuarkPool.COLORS.includes(filter.colors[0])) {
+                        classes.push(filter.colors[0]);
+                    }
+
+                    return classes;
+                };
+
+                const getRow = (currency: CostCurrency, amount: Decimal) => {
+                    if (typeof currency !== "string") {
+                        return {
+                            icons: currency.quarks.map((filter) => getQuarkIcons(filter)),
+                            text: Numbers.getFormatted(amount, undefined, undefined, "ceil"),
+                            quarks: true
+                        };
+                    }
+
+                    const found = useCurrency(currency);
+                    return {
+                        icons: found && !found.inferred ? [found.className.split(" ")] : [],
+                        text: Numbers.getFormatted(amount, undefined, undefined, "ceil"),
+                        quarks: false
+                    };
+                };
+
+                for (const { currency, amount } of costs) {
+                    const row = getRow(currency, amount);
+                    const match = row.quarks ? rows.find((r) => r.quarks && r.text === row.text) : undefined;
+
+                    if (match) {
+                        match.icons.push(...row.icons);
+                    } else {
+                        rows.push(row);
+                    }
+                }
+
+                return rows;
+            };
+
+            for (const row of getRows(costs)) {
+                const line = document.createElement("div");
+                line.classList.add("cost");
+
+                if (row.icons.length > 0) {
+                    const icons = document.createElement("div");
+                    icons.classList.add("icons");
+
+                    for (const classes of row.icons) {
+                        const icon = document.createElement("div");
+                        icon.classList.add("resource", ...classes);
+                        icons.appendChild(icon);
+                    }
+
+                    line.appendChild(icons);
+                }
+
+                const text = document.createElement("span");
+                text.innerText = row.text;
+                line.appendChild(text);
+
+                this.costListElement.appendChild(line);
+            }
+        };
 
         const level = this.getCurrentLevel();
         const completed = this.isCompleted();
@@ -112,12 +118,21 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
             this.levelElement.innerText = `${level} / ${String(this.upgrade.levels)}`;
         }
 
+        console.log({level, completed, state})
+
         if (completed) {
             this.costListElement.hidden = true;
         } else {
-            this.renderCost(useStatHandler().calculateCost(this.upgrade, level, 1));
+            renderCost(useStatHandler().calculateCost(this.upgrade, level, 1));
             this.costListElement.hidden = false;
         }
+    }
+
+    private checkAffordable = () => {
+        if (!this.upgrade?.cost) return;
+
+        this.affordable = useCurrencyHandler().canAfford(this.upgrade.cost);
+        this.classList.toggle("affordable", this.affordable);
     }
 
     connectedCallback() {
@@ -131,56 +146,71 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         this.addEventListener("mouseenter", () => this.updateTooltip());
         this.addEventListener("touchstart", () => this.updateTooltip(), { passive: true });
 
-        const tooltip = document.createElement("tool-tip") as ToolTip;
-        tooltip.setAttribute("center", "");
-        tooltip.classList.add("upgrade-node");
+        const createTooltip = () => {
+            const tooltip = document.createElement("tool-tip") as ToolTip;
+            tooltip.setAttribute("center", "");
+            tooltip.classList.add("upgrade-node");
 
-        const title = document.createElement("span");
-        title.classList.add("title");
-        title.innerText = useTranslation(this.upgrade.title);
+            const title = document.createElement("span");
+            title.classList.add("title");
+            title.innerText = useTranslation(this.upgrade.title);
 
-        this.levelElement = document.createElement("span");
-        this.levelElement.classList.add("flavor-text");
-        this.levelElement.classList.add("level");
-        title.appendChild(this.levelElement);
+            this.levelElement = document.createElement("span");
+            this.levelElement.classList.add("flavor-text");
+            this.levelElement.classList.add("level");
+            title.appendChild(this.levelElement);
 
-        tooltip.appendChild(title);
+            tooltip.appendChild(title);
 
-        const lines: string[] = [];
-        if (this.upgrade.effect) {
-            lines.push(useTranslation(this.upgrade.effect));
-        }
-
-        if (this.upgrade.type !== "flag") {
-            const statTitle = useTranslation(useStat(this.upgrade.target)?.title ?? this.upgrade.target);
-            const amount = Numbers.getFormatted(new Decimal(this.upgrade.amount), 3);
-
-            switch (this.upgrade.type) {
-                case "additive":
-                    lines.push(`${statTitle} +${amount}`);
-                    break;
-                case "multiplicative":
-                    lines.push(`${statTitle} x${amount}`);
-                    break;
-                case "additive_multiplicative":
-                    lines.push(`${statTitle} x${amount} (${useTranslation("misc.additive")})`);
-                    break;
+            const lines: string[] = [];
+            if (this.upgrade.effect) {
+                lines.push(useTranslation(this.upgrade.effect));
             }
+
+            if (this.upgrade.type !== "flag") {
+                const statTitle = useTranslation(useStat(this.upgrade.target)?.title ?? this.upgrade.target);
+                const amount = Numbers.getFormatted(new Decimal(this.upgrade.amount), 3);
+
+                switch (this.upgrade.type) {
+                    case "additive":
+                        lines.push(`${statTitle} +${amount}`);
+                        break;
+                    case "multiplicative":
+                        lines.push(`${statTitle} x${amount}`);
+                        break;
+                    case "additive_multiplicative":
+                        lines.push(`${statTitle} x${amount} (${useTranslation("misc.additive")})`);
+                        break;
+                }
+            }
+
+            for (const line of lines) {
+                const effect = document.createElement("span");
+                effect.classList.add("flavor-text");
+                effect.innerText = line;
+                tooltip.appendChild(effect);
+            }
+
+            this.costListElement = document.createElement("div");
+            this.costListElement.classList.add("cost-list");
+            tooltip.appendChild(this.costListElement);
+
+            this.tooltip = tooltip;
+            this.updateTooltip();
+            this.appendChild(tooltip);
+        };
+
+        createTooltip();
+
+        if (this.isCompleted()) {
+            this.classList.add("bought");
         }
 
-        for (const line of lines) {
-            const effect = document.createElement("span");
-            effect.classList.add("flavor-text");
-            effect.innerText = line;
-            tooltip.appendChild(effect);
+        this.checkAffordable();
+        this.addEventListener("click", (e) => this.buy(e.shiftKey ? -1 : 1));
+
+        for (const cost of this.upgrade.cost) {
+            useCurrencyHandler().registerCallback(this.checkAffordable, cost.currency);
         }
-
-        this.costListElement = document.createElement("div");
-        this.costListElement.classList.add("cost-list");
-        tooltip.appendChild(this.costListElement);
-
-        this.tooltip = tooltip;
-        this.updateTooltip();
-        this.appendChild(tooltip);
     }
 }

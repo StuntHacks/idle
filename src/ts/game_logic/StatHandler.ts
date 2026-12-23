@@ -242,6 +242,7 @@ class StatHandler {
             if (purchase && !useCurrencyHandler().spend(this.calculateCost(normalDef, 0, 1))) {
                 return false;
             }
+
             useFlag(normalDef.target, true);
             return true;
         }

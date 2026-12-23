@@ -77,7 +77,7 @@ export class UpgradeElement extends GenericUpgradeElement {
         }
     }
 
-    private checkCost = () => {
+    private checkAffordable = () => {
         this.affordable = useCurrencyHandler().canAfford({
             currency: this.upgrade.cost[0].currency,
             amount: this.getCost()
@@ -100,7 +100,7 @@ export class UpgradeElement extends GenericUpgradeElement {
         this.updateCost();
         this.updateLevels();
         this.updateCurrentEffect();
-        this.checkCost();
+        this.checkAffordable();
 
         if (this.isCompleted()) {
             this.classList.add("completed-transition");
@@ -183,11 +183,11 @@ export class UpgradeElement extends GenericUpgradeElement {
             this.classList.add("completed");
         }
 
-        useCurrencyHandler().registerCallback(this.checkCost, this.upgrade.cost[0].currency);
+        useCurrencyHandler().registerCallback(this.checkAffordable, this.upgrade.cost[0].currency);
 
         this.appendChild(this.detailsElement);
         this.appendChild(this.costElement);
-        this.checkCost();
+        this.checkAffordable();
 
         this.costElement.addEventListener("click", (e) => this.buy(e.shiftKey ? -1 : 1));
         this.costElement.addEventListener("contextmenu", (e) => {
