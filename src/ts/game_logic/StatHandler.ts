@@ -34,14 +34,15 @@ class StatHandler {
     }
 
     public checkRequirements(def: AnyUpgradeDef): boolean {
-        const requirements = (def.requirements ?? []).flatMap((id) => this.getUpgradeDef(id) ?? []);
+        const requirements = (def.requirements ?? []).map((id) => this.getUpgradeDef(id));
 
         if (requirements.length === 0) return true;
 
         const mode = def.requirementMode ?? "allFull";
         const full = mode === "allFull" || mode === "anyFull";
 
-        const isMet = (requirement: AnyUpgradeDef): boolean => {
+        const isMet = (requirement: AnyUpgradeDef | null): boolean => {
+            if (!requirement) return false;
             if (requirement.type === "flag") return useFlag(requirement.target);
             if (requirement.continuous) return false;
 
@@ -271,6 +272,8 @@ class StatHandler {
 
         const normalDef = def as UpgradeDef;
 
+        if (purchase && !this.checkRequirements(normalDef)) return false;
+
         if (normalDef.type === "flag") {
             if (purchase && !useCurrencyHandler().spend(this.calculateCost(normalDef, 0, 1))) {
                 return false;
@@ -325,6 +328,14 @@ class StatHandler {
 
     constructor() {
         this.parseUpgrades(upgradesData);
+
+        for (const def of this.upgradeDefs.values()) {
+            for (const requirement of def.requirements ?? []) {
+                if (!this.upgradeDefs.has(requirement)) {
+                    Logger.warning("StatHandler", `Unknown requirement ${requirement} on ${def.id}`);
+                }
+            }
+        }
 
         for (const stat in stats) {
             const def = stats[stat];
