@@ -14,14 +14,19 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     private levelElement?: HTMLSpanElement;
     private costListElement?: HTMLDivElement;
     private lastRendered?: string;
+    private requirementsMet: boolean = false;
 
     constructor(upgrade: UpgradeDef) {
         super();
         this.upgrade = upgrade;
     }
 
+    public canAfford(): boolean {
+        return this.affordable && this.requirementsMet;
+    }
+
     public buy = (amount: number = 1) => {
-        if (this.isCompleted()) return;
+        if (this.isCompleted() || !this.requirementsMet) return;
 
         const result = useStatHandler().gainUpgrade(this.upgrade.id, true, amount);
         if (!result) return;
@@ -132,8 +137,6 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
             this.levelElement.innerText = `${level} / ${String(this.upgrade.levels)}`;
         }
 
-        console.log({level, completed, state})
-
         if (completed) {
             this.costListElement.hidden = true;
         } else {
@@ -146,8 +149,10 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         if (!this.upgrade?.cost) return;
 
         const cost = useStatHandler().calculateCost(this.upgrade, this.getCurrentLevel(), 1);
+        this.requirementsMet = useStatHandler().checkRequirements(this.upgrade);
         this.affordable = useCurrencyHandler().canAfford(cost);
-        this.classList.toggle("affordable", this.affordable);
+
+        this.classList.toggle("affordable", this.canAfford());
     }
 
     connectedCallback() {
@@ -223,6 +228,10 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
         for (const cost of this.upgrade.cost) {
             useCurrencyHandler().registerCallback(this.checkAffordable, cost.currency);
+        }
+
+        for (const requirement of this.upgrade.requirements ?? []) {
+            useStatHandler().registerUpgradeCallback(requirement, this.checkAffordable);
         }
     }
 }

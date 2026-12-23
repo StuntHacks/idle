@@ -41,7 +41,7 @@ export interface SaveFile {
 export type Flags = { [key: string]: boolean | Flags };
 export type QuantumFieldType = "lepton" | "quark" | "gluon" | "higgs" | "electroweak" | "neutrino";
 export type UpgradeType = "flag" | "additive" | "multiplicative" | "additive_multiplicative";
-export type RequirementMode = "all" | "any";
+export type RequirementMode = "all" | "any" | "allFull" | "anyFull";
 
 export interface UpgradeDef {
     id: string;

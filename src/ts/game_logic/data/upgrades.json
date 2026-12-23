@@ -370,8 +370,7 @@
                         "requirements": [
                             "electron_gain_1",
                             "quark_gain_1"
-                        ],
-                        "requirementMode": "any"
+                        ]
                     }
                 ],
                 "layout": [

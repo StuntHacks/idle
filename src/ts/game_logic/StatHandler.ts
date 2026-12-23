@@ -9,9 +9,12 @@ import { curves } from "./CurveFunctions";
 
 const stats = statsData as StatData;
 
+export type UpgradeCallback = (id: string) => void;
+
 class StatHandler {
     private stats: Stats = {};
     private upgradeDefs = new Map<string, AnyUpgradeDef>();
+    private upgradeCallbacks = new Map<string, UpgradeCallback[]>();
 
     public getUpgradeDef(id: string): AnyUpgradeDef | null {
         return this.upgradeDefs.get(id) ?? null;
@@ -19,6 +22,36 @@ class StatHandler {
 
     public getUpgradeLevel(id: string): number {
         return useSaveHandler().getUpgrades().find((u) => u.id === id)?.levels ?? 0;
+    }
+
+    public registerUpgradeCallback(id: string, callback: UpgradeCallback) {
+        const callbacks = this.upgradeCallbacks.get(id);
+        if (callbacks) {
+            callbacks.push(callback);
+        } else {
+            this.upgradeCallbacks.set(id, [callback]);
+        }
+    }
+
+    public checkRequirements(def: AnyUpgradeDef): boolean {
+        const requirements = (def.requirements ?? []).flatMap((id) => this.getUpgradeDef(id) ?? []);
+
+        if (requirements.length === 0) return true;
+
+        const mode = def.requirementMode ?? "allFull";
+        const full = mode === "allFull" || mode === "anyFull";
+
+        const isMet = (requirement: AnyUpgradeDef): boolean => {
+            if (requirement.type === "flag") return useFlag(requirement.target);
+            if (requirement.continuous) return false;
+
+            const level = this.getUpgradeLevel(requirement.id);
+            return full ? this.getRemainingLevels(requirement, level) === 0 : level > 0;
+        };
+
+        return mode === "any" || mode === "anyFull"
+            ? requirements.some(isMet)
+            : requirements.every(isMet);
     }
 
     public update(stat: string) {
@@ -244,6 +277,10 @@ class StatHandler {
             }
 
             useFlag(normalDef.target, true);
+            for (const callback of this.upgradeCallbacks.get(id) ?? []) {
+                callback(normalDef.id);
+            }
+
             return true;
         }
 
@@ -279,6 +316,10 @@ class StatHandler {
         }
 
         this.update(normalDef.target);
+        for (const callback of this.upgradeCallbacks.get(id) ?? []) {
+            callback(normalDef.id);
+        }
+
         return true;
     }
 
