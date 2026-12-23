@@ -59,6 +59,7 @@ export class QuantumStage implements Stage {
     };
 
     private energyUpgrades: UpgradeElement[];
+    private forceUpgrades: UpgradeNodeElement[];
 
     constructor() {
         customElements.define("fluctuator-block", FluctuatorElement);
@@ -90,6 +91,7 @@ export class QuantumStage implements Stage {
         });
 
         this.energyUpgrades = Array.from(document.querySelectorAll("#quantum-energy-upgrades stat-upgrade")).map(e => e as UpgradeElement);
+        this.forceUpgrades = Array.from(document.querySelectorAll("[data-tab='forces'] upgrade-node")).map(e => e as UpgradeNodeElement);
         this.updateConversionInput();
         this.updateConverters();
     }
@@ -202,7 +204,8 @@ export class QuantumStage implements Stage {
     }
 
     private updateNewDots() {
-        let energy = false;
+        let energy = false, forces = false;
+
         for (const upgrade of this.energyUpgrades) {
             if (upgrade.canAfford() && !upgrade.isCompleted()) {
                 energy = true;
@@ -233,13 +236,23 @@ export class QuantumStage implements Stage {
         //     energy = true;
         // }
 
+        if (this.unlocks.forces) {
+            for (const upgrade of this.forceUpgrades) {
+                if (upgrade.canAfford() && !upgrade.isCompleted()) {
+                    forces = true;
+                    break;
+                }
+            }
+        }
+
         if (energy !== this.newDots.energy) {
             this.newDots.energy = energy;
             requireElement("quantum-tab-energy").classList.toggle("new", energy);
         }
 
-        if (this.unlocks.forces) {
-
+        if (forces !== this.newDots.forces) {
+            this.newDots.forces = forces;
+            requireElement("quantum-tab-forces").classList.toggle("new", forces);
         }
     }
 
