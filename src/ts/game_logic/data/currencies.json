@@ -40,7 +40,7 @@
         { "className": "particle lepton tau neutrino", "hash": "leptons-tau-neutrino", "stage": "quantum", "group": "particles" }
     ],
     "inferred": [
-        { "hash": "energy", "stage": "quantum", "group": "inferred", "important": true },
+        { "hash": "energy", "stage": "quantum", "group": "inferred", "important": true, "fractional": true },
 
         { "hash": "quarks-up", "stage": "quantum", "group": "quark-flavors" },
         { "hash": "quarks-down", "stage": "quantum", "group": "quark-flavors" },

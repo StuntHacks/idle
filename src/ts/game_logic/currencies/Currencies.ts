@@ -10,6 +10,11 @@ import { QuarkAggregate, QuarkTriplets } from "./inferred/QuarkAggregate";
 import { QuarkFilter, QuarkPool } from "./QuarkPool";
 
 const FLAVORS = currencyData.quarkFlavors;
+const FRACTIONAL = new Set(
+    [...currencyData.normal, ...currencyData.inferred]
+        .filter((currency) => "fractional" in currency && currency.fractional)
+        .map((currency) => currency.hash)
+);
 
 export type QuarkCurrency = { quarks: QuarkFilter[] };
 export type CostCurrency = string | QuarkCurrency;
@@ -70,6 +75,10 @@ export class CurrencyHandler {
         const found = this.get(currency);
         if (!found) return new Decimal(0);
         return found.inferred ? found.handler.getAmount() : found.amount;
+    }
+
+    public isFractional(currency: CostCurrency): boolean {
+        return typeof currency === "string" && FRACTIONAL.has(currency);
     }
 
     public canAfford(costs: Cost | Cost[]): boolean {

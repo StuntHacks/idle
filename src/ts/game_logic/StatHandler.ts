@@ -157,15 +157,28 @@ class StatHandler {
         };
     }
 
-    public calculateCost(def: UpgradeDef, currentLevel: number, amount: number): Cost[] {
+    public calculateCost(def: UpgradeDef, currentLevel: number, levels: number): Cost[] {
         const scaling = new Decimal(def.costScaling ?? 1);
         const factor = scaling.eq(1)
-            ? new Decimal(amount)
+            ? new Decimal(levels)
             : scaling.pow(currentLevel)
-                .multiply(scaling.pow(amount).minus(1))
+                .multiply(scaling.pow(levels).minus(1))
                 .divide(scaling.minus(1));
 
-        return def.cost.map(({ currency, amount }) => ({ currency, amount: factor.multiply(amount) }));
+        const getWhole = (base: Decimal) => {
+            let total = new Decimal(0);
+
+            for (let level = currentLevel; level < currentLevel + levels; level++) {
+                total = total.plus(scaling.pow(level).multiply(base).round());
+            }
+
+            return total;
+        };
+
+        return def.cost.map(({ currency, amount }) => ({
+            currency,
+            amount: useCurrencyHandler().isFractional(currency) ? factor.multiply(amount) : getWhole(amount)
+        }));
     }
 
     public getRemainingLevels(def: UpgradeDef, currentLevel: number): number {
