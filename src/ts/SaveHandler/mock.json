@@ -3,7 +3,7 @@
         "normal": [
             {
                 "hash": "leptons-electron",
-                "amount": "1020",
+                "amount": "56879800012",
                 "className": "particle lepton electron"
             },
             {
@@ -18,32 +18,32 @@
             },
             {
                 "hash": "quarks-up-red",
-                "amount": "12345",
+                "amount": "274072",
                 "className": "particle quark up red"
             },
             {
                 "hash": "quarks-up-green",
-                "amount": "0",
+                "amount": "244486",
                 "className": "particle quark up green"
             },
             {
                 "hash": "quarks-up-blue",
-                "amount": "1",
+                "amount": "285525000",
                 "className": "particle quark up blue"
             },
             {
                 "hash": "quarks-down-red",
-                "amount": "2",
+                "amount": "260830009",
                 "className": "particle quark down red"
             },
             {
                 "hash": "quarks-down-green",
-                "amount": "2",
+                "amount": "266715000000",
                 "className": "particle quark down green"
             },
             {
                 "hash": "quarks-down-blue",
-                "amount": "2",
+                "amount": "173221",
                 "className": "particle quark down blue"
             },
             {
@@ -108,7 +108,7 @@
             },
             {
                 "hash": "bosons-gluon",
-                "amount": "0",
+                "amount": "100000000",
                 "className": "particle boson gluon"
             },
             {
@@ -155,7 +155,7 @@
         "inferred": [
             {
                 "hash": "energy",
-                "amount": "49987136.4708637"
+                "amount": "106010725468046.06"
             }
         ]
     },
@@ -169,9 +169,45 @@
             "id": "higher_charge_1",
             "accessor": "quantum.energy.upgrades",
             "levels": 10
+        },
+        {
+            "id": "more_electrons_2",
+            "accessor": "quantum.energy.upgrades",
+            "levels": 10
+        },
+        {
+            "id": "more_quarks_1",
+            "accessor": "quantum.energy.upgrades",
+            "levels": 10
+        },
+        {
+            "id": "stronger_fields_1",
+            "accessor": "quantum.energy.upgrades",
+            "levels": 3
         }
     ],
-    "continuousUpgrades": [],
+    "continuousUpgrades": [
+        {
+            "id": "energy_gain",
+            "accessor": "quantum.energy.converters",
+            "spent": "4926"
+        },
+        {
+            "id": "quark_gain",
+            "accessor": "quantum.energy.converters",
+            "spent": "1596"
+        },
+        {
+            "id": "conversion_energy_scaling",
+            "accessor": "quantum.energy.converters",
+            "spent": "5430"
+        },
+        {
+            "id": "field_gain",
+            "accessor": "quantum.energy.converters",
+            "spent": "100"
+        }
+    ],
     "flags": {
         "tutorial": {},
         "quantum": {
@@ -188,30 +224,30 @@
             "converters": [
                 {
                     "enabled": false,
-                    "locked": true,
-                    "acc": 0,
-                    "committed": "0"
+                    "locked": false,
+                    "acc": 450,
+                    "committed": "300"
                 },
                 {
                     "enabled": false,
-                    "locked": true,
-                    "acc": 0,
-                    "committed": "0"
+                    "locked": false,
+                    "acc": 350,
+                    "committed": "300"
+                },
+                {
+                    "enabled": true,
+                    "locked": false,
+                    "acc": 17350,
+                    "committed": "3000"
                 },
                 {
                     "enabled": false,
-                    "locked": true,
-                    "acc": 0,
-                    "committed": "0"
-                },
-                {
-                    "enabled": false,
-                    "locked": true,
-                    "acc": 0,
-                    "committed": "0"
+                    "locked": false,
+                    "acc": 13150,
+                    "committed": "100"
                 }
             ],
-            "conversionInput": "1",
+            "conversionInput": "1000",
             "fluctuators": [
                 true,
                 true,
@@ -243,7 +279,7 @@
         }
     },
     "version": 7,
-    "startTime": 1775274483618,
-    "timestamp": 1775274925941,
+    "startTime": 1775322197388,
+    "timestamp": 1775323198356,
     "gameVersion": "0.0.14"
 }
