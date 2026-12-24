@@ -8,6 +8,7 @@ import { Cost, CostCurrency, useCurrency, useCurrencyHandler } from "game_logic/
 import { QuarkFilter, QuarkPool } from "game_logic/currencies/QuarkPool";
 import { ToolTip } from "../ToolTip";
 import { GenericUpgradeElement } from "../abstract/GenericUpgradeElement";
+import { UI } from "ui/UI";
 
 export class UpgradeNodeElement extends GenericUpgradeElement {
     private tooltip?: ToolTip;
@@ -56,7 +57,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     public updateTooltip() {
         if (!this.tooltip || !this.levelElement || !this.currentEffectElement || !this.requirementsElement || !this.costListElement) return;
 
-        const renderCost = (costs: Cost[]) => {
+        const renderCost = (costs: Cost[], levels: number) => {
             if (!this.costListElement) return;
             this.costListElement.replaceChildren();
 
@@ -126,6 +127,13 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
                 text.innerText = row.text;
                 line.appendChild(text);
 
+                if (levels > 1) {
+                    const label = document.createElement("span");
+                    label.classList.add("amount-label");
+                    label.innerText = `(${levels})`;
+                    text.appendChild(label);
+                }
+
                 this.costListElement.appendChild(line);
             }
         };
@@ -162,7 +170,10 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         const requirements = completed ? [] : getRequirements();
         const effect = getEffect();
         const currentEffect = this.getCurrentEffect();
-        const state = `${level}:${completed}:${requirements.join()}:${effect}:${currentEffect.join()}`;
+        const amount = UI.shiftDown && !completed
+            ? Math.max(useStatHandler().getAffordableLevels(this.upgrade, level), 1)
+            : 1;
+        const state = `${level}:${amount}:${completed}:${requirements.join()}:${effect}:${currentEffect.join()}`;
         if (state === this.lastRendered) return;
         this.lastRendered = state;
 
@@ -191,7 +202,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         if (completed) {
             this.costListElement.hidden = true;
         } else {
-            renderCost(useStatHandler().calculateCost(this.upgrade, level, 1));
+            renderCost(useStatHandler().calculateCost(this.upgrade, level, amount), amount);
             this.costListElement.hidden = false;
         }
     }
@@ -204,7 +215,12 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         this.affordable = useCurrencyHandler().canAfford(cost);
 
         this.classList.toggle("affordable", this.canAfford());
+        if (UI.shiftDown && this.tooltip?.isOpen()) this.updateTooltip();
     }
+
+    private onShiftChange = () => {
+        this.updateTooltip();
+    };
 
     connectedCallback() {
         if (!this.upgrade) return;
@@ -295,5 +311,11 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         for (const requirement of this.upgrade.requirements ?? []) {
             useStatHandler().registerUpgradeCallback(requirement, this.checkAffordable);
         }
+
+        UI.registerCallback("shift", this.onShiftChange);
+    }
+
+    disconnectedCallback() {
+        UI.unregisterCallback("shift", this.onShiftChange);
     }
 }
