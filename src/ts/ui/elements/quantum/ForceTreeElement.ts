@@ -17,7 +17,7 @@ export class ForceTreeElement extends HTMLElement {
 
     private drawConnections() {
         if (!this.upgrades) return;
-        const sectionRect = this.sectionElement.getBoundingClientRect();
+        const connectionRect = this.connectionElement.getBoundingClientRect();
         this.connectionElement.innerHTML = '';
 
         const positions: Record<string, { x: number; y: number }> = {};
@@ -26,8 +26,8 @@ export class ForceTreeElement extends HTMLElement {
             if (!element) continue;
             const r = element.getBoundingClientRect();
             positions[id] = {
-                x: r.left + r.width / 2 - sectionRect.left,
-                y: r.top + r.height / 2 - sectionRect.top
+                x: r.left + r.width / 2 - connectionRect.left,
+                y: r.top + r.height / 2 - connectionRect.top
             };
         }
 
