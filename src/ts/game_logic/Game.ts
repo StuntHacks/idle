@@ -152,6 +152,7 @@ class Game {
                     }
 
                     if (ticksDone < totalTicks) {
+                        OfflineProgressUI.setProgress((ticksDone / totalTicks) * 100);
                         setTimeout(processChunk, 0);
                     } else {
                         this.catchingUp = false;
