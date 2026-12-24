@@ -13,6 +13,7 @@ export class ToolTip extends HTMLElement {
     private hovering: boolean = false;
     private onScreen: boolean = true;
     private visible: boolean = false;
+    private resizeObserver?: ResizeObserver;
 
     constructor() {
         super();
@@ -20,6 +21,10 @@ export class ToolTip extends HTMLElement {
 
     private tipWidth: number = 0;
     private tipHeight: number = 0;
+
+    public isOpen(): boolean {
+        return this.hovering;
+    }
 
     private show() {
         if (activeTooltip && activeTooltip !== this) {
@@ -30,37 +35,44 @@ export class ToolTip extends HTMLElement {
         this.hovering = true;
 
         if (this.tipWidth === 0) {
-            this.style.opacity = "0";
-            this.style.visibility = "hidden";
-            this.classList.add("visible");
-            this.tipWidth = this.offsetWidth;
-            this.tipHeight = this.offsetHeight;
-            this.classList.remove("visible");
-            this.style.opacity = "";
-            this.style.visibility = "";
+            this.updateSize();
         }
 
         this.syncPosition();
         this.startTracking();
     }
 
+    private updateSize() {
+        this.tipWidth = this.offsetWidth;
+        this.tipHeight = this.offsetHeight;
+    }
+
     private hide() {
         if (activeTooltip === this) {
             activeTooltip = null;
         }
+
         this.hovering = false;
         this.stopTracking();
     }
 
     connectedCallback() {
         this.container = requireElement<HTMLDivElement>("tooltip-container");
+
         if (this.parentElement !== this.container) {
             this.host = this.parentElement!;
             this.container.appendChild(this);
             return;
         }
+
         if (!this.host) return;
         this.syncPosition();
+
+        this.resizeObserver = new ResizeObserver(() => {
+            this.updateSize();
+            if (this.hovering) this.syncPosition();
+        });
+        this.resizeObserver.observe(this);
 
         this.onMouseEnter = () => this.show();
         this.onMouseLeave = () => this.hide();
@@ -86,6 +98,7 @@ export class ToolTip extends HTMLElement {
         this.host?.removeEventListener("mouseleave", this.onMouseLeave);
         this.host?.removeEventListener("touchstart", this.onTouchStart);
         document.removeEventListener("touchstart", this.onOutsideTouch);
+        this.resizeObserver?.disconnect();
         this.stopTracking();
     }
 

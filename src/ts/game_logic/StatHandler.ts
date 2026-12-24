@@ -2,7 +2,6 @@ import statsData from "./data/stats.json";
 import upgradesData from "game_logic/data/upgrades.json";
 import { AnyUpgradeDef, ContinuousUpgradeDef, UpgradeDef, SavedContinuousUpgrade } from "types/SaveFile";
 import Decimal from "break_eternity.js";
-import get from "lodash/get";
 import { useFlag, useSaveHandler } from "SaveHandler/SaveHandler";
 import { Logger } from "utils/Logger";
 import { Cost, CurrencyHandler, useCurrencyHandler } from "./currencies/Currencies";
@@ -10,17 +9,61 @@ import { curves } from "./CurveFunctions";
 
 const stats = statsData as StatData;
 
+export type UpgradeCallback = (id: string) => void;
+
 class StatHandler {
     private stats: Stats = {};
+    private upgradeDefs = new Map<string, AnyUpgradeDef>();
+    private upgradeCallbacks = new Map<string, UpgradeCallback[]>();
 
-    public getUpgradeDef(namespace: string, id: string): AnyUpgradeDef | null {
-        const list: AnyUpgradeDef[] | undefined = get(upgradesData, namespace);
-        if (!Array.isArray(list)) return null;
-        return list.find((u) => u.id === id) ?? null;
+    public getUpgradeDef(id: string): AnyUpgradeDef | null {
+        return this.upgradeDefs.get(id) ?? null;
     }
 
     public getUpgradeLevel(id: string): number {
         return useSaveHandler().getUpgrades().find((u) => u.id === id)?.levels ?? 0;
+    }
+
+    public registerUpgradeCallback(id: string, callback: UpgradeCallback) {
+        const callbacks = this.upgradeCallbacks.get(id);
+        if (callbacks) {
+            callbacks.push(callback);
+        } else {
+            this.upgradeCallbacks.set(id, [callback]);
+        }
+    }
+
+    public checkRequirements(def: AnyUpgradeDef): boolean {
+        const requirements = def.requirements ?? [];
+        if (requirements.length === 0) return true;
+
+        const unmet = this.getUnmetRequirements(def).length;
+        return def.requirementMode === "any" || def.requirementMode === "anyFull"
+            ? unmet < requirements.length
+            : unmet === 0;
+    }
+
+    public getUnmetRequirements(def: AnyUpgradeDef): string[] {
+        const full = def.requirementMode !== "all" && def.requirementMode !== "any";
+
+        return (def.requirements ?? []).filter((id) => {
+            const requirement = this.getUpgradeDef(id);
+            if (!requirement || requirement.continuous) return true;
+            if (requirement.type === "flag") return !useFlag(requirement.target);
+
+            const level = this.getUpgradeLevel(id);
+            return full ? this.getRemainingLevels(requirement, level) > 0 : level === 0;
+        });
+    }
+
+    public getUpgradeAmount(def: UpgradeDef): Decimal | null {
+        if (def.source === undefined) return def.amount == null ? null : new Decimal(def.amount);
+
+        const curve = curves[def.curve ?? ""];
+        if (!curve) return null;
+        const value = curve(useCurrencyHandler().getAmount(def.source), def.scale ?? 1);
+
+        return def.type === "multiplicative" ? value : value.minus(1);
     }
 
     public update(stat: string) {
@@ -34,12 +77,12 @@ class StatHandler {
         const savedContinuous = save.getContinuousUpgrades();
 
         const relevant = savedUpgrades.flatMap((saved) => {
-            const def = this.getUpgradeDef(saved.accessor, saved.id);
+            const def = this.getUpgradeDef(saved.id);
             return def?.target === stat && !def.continuous ? [{ saved, def: def as UpgradeDef }] : [];
         });
 
         const relevantContinuous = savedContinuous.flatMap((saved) => {
-            const def = this.getUpgradeDef(saved.accessor, saved.id);
+            const def = this.getUpgradeDef(saved.id);
             return def?.target === stat && def.continuous ? [{ saved: saved as SavedContinuousUpgrade, def: def as ContinuousUpgradeDef }] : [];
         });
 
@@ -51,20 +94,21 @@ class StatHandler {
         let continuousAdditiveMultiplicativeSum = new Decimal(0);
 
         for (const { saved, def } of relevant) {
-            if (def.amount == null) {
+            const amount = this.getUpgradeAmount(def);
+            if (!amount) {
                 Logger.warning("StatHandler", `Upgrade "${def.id}" has no amount!`);
                 continue;
             }
 
             switch (def.type) {
                 case "additive":
-                    additive = additive.plus(def.amount * saved.levels);
+                    additive = additive.plus(amount.multiply(saved.levels));
                     break;
                 case "multiplicative":
-                    multiplicative = multiplicative.multiply(new Decimal(def.amount).pow(saved.levels));
+                    multiplicative = multiplicative.multiply(amount.pow(saved.levels));
                     break;
                 case "additive_multiplicative":
-                    additiveMultiplicativeSum = additiveMultiplicativeSum.plus(def.amount * saved.levels);
+                    additiveMultiplicativeSum = additiveMultiplicativeSum.plus(amount.multiply(saved.levels));
                     break;
             }
         }
@@ -113,15 +157,28 @@ class StatHandler {
         };
     }
 
-    public calculateCost(def: UpgradeDef, currentLevel: number, amount: number): Cost[] {
+    public calculateCost(def: UpgradeDef, currentLevel: number, levels: number): Cost[] {
         const scaling = new Decimal(def.costScaling ?? 1);
         const factor = scaling.eq(1)
-            ? new Decimal(amount)
+            ? new Decimal(levels)
             : scaling.pow(currentLevel)
-                .multiply(scaling.pow(amount).minus(1))
+                .multiply(scaling.pow(levels).minus(1))
                 .divide(scaling.minus(1));
 
-        return def.cost.map(({ currency, amount }) => ({ currency, amount: factor.multiply(amount) }));
+        const getWhole = (base: Decimal) => {
+            let total = new Decimal(0);
+
+            for (let level = currentLevel; level < currentLevel + levels; level++) {
+                total = total.plus(scaling.pow(level).multiply(base).round());
+            }
+
+            return total;
+        };
+
+        return def.cost.map(({ currency, amount }) => ({
+            currency,
+            amount: useCurrencyHandler().isFractional(currency) ? factor.multiply(amount) : getWhole(amount)
+        }));
     }
 
     public getRemainingLevels(def: UpgradeDef, currentLevel: number): number {
@@ -143,10 +200,10 @@ class StatHandler {
         return amount;
     }
 
-    private static parseUpgrades(data: unknown) {
+    private parseUpgrades(data: unknown) {
         if (Array.isArray(data)) {
             for (const entry of data) {
-                StatHandler.parseUpgrades(entry);
+                this.parseUpgrades(entry);
             }
             return;
         }
@@ -154,9 +211,17 @@ class StatHandler {
         if (typeof data !== "object" || data === null) return;
 
         const def = data as Partial<UpgradeDef>;
+        if (typeof def.id === "string") {
+            if (this.upgradeDefs.has(def.id)) {
+                throw new Error(`Duplicate upgrade id ${def.id}`);
+            }
+
+            this.upgradeDefs.set(def.id, data as AnyUpgradeDef);
+        }
+
         if (!Array.isArray(def.cost)) {
             for (const value of Object.values(data)) {
-                StatHandler.parseUpgrades(value);
+                this.parseUpgrades(value);
             }
             return;
         }
@@ -169,22 +234,23 @@ class StatHandler {
     }
 
     public getUpgradeEffect(def: UpgradeDef, currentLevel: number): Decimal | null {
-        if (def.amount == null || currentLevel === 0) return null;
+        const amount = this.getUpgradeAmount(def);
+        if (!amount || currentLevel === 0) return null;
 
         switch (def.type) {
             case "additive":
-                return new Decimal(def.amount * currentLevel);
+                return amount.multiply(currentLevel);
             case "multiplicative":
-                return new Decimal(def.amount).pow(currentLevel);
+                return amount.pow(currentLevel);
             case "additive_multiplicative":
-                return new Decimal(1).plus(def.amount * currentLevel);
+                return amount.multiply(currentLevel).plus(1);
             case "flag":
                 return null;
         }
     }
 
-    public feed(namespace: string, id: string, amount: Decimal): void {
-        const def = this.getUpgradeDef(namespace, id);
+    public feed(id: string, amount: Decimal): void {
+        const def = this.getUpgradeDef(id);
         if (!def?.continuous) {
             Logger.error("StatHandler", `"${id}" is not a continuous upgrade`);
             return;
@@ -194,7 +260,7 @@ class StatHandler {
         const index = saved.findIndex((u) => u.id === id);
 
         if (index === -1) {
-            saved.push({ id, accessor: namespace, spent: amount });
+            saved.push({ id, spent: amount });
         } else {
             saved[index].spent = saved[index].spent.plus(amount);
         }
@@ -202,8 +268,8 @@ class StatHandler {
         this.update(def.target);
     }
 
-    public getContinuousEffect(namespace: string, id: string, additional: Decimal = new Decimal(0)): Decimal | null {
-        const def = this.getUpgradeDef(namespace, id);
+    public getContinuousEffect(id: string, additional: Decimal = new Decimal(0)): Decimal | null {
+        const def = this.getUpgradeDef(id);
         if (!def?.continuous) return null;
 
         const curveFn = curves[def.curve];
@@ -215,14 +281,13 @@ class StatHandler {
     }
 
     public gainUpgrade(
-        namespace: string,
         id: string,
         purchase: boolean = false,
         amount: number = 1
     ): boolean {
-        const def = this.getUpgradeDef(namespace, id);
+        const def = this.getUpgradeDef(id);
         if (!def) {
-            Logger.error("StatHandler", `Upgrade "${id}" not found in "${namespace}"`);
+            Logger.error("StatHandler", `Upgrade "${id}" not found`);
             return false;
         }
 
@@ -233,11 +298,18 @@ class StatHandler {
 
         const normalDef = def as UpgradeDef;
 
+        if (purchase && !this.checkRequirements(normalDef)) return false;
+
         if (normalDef.type === "flag") {
             if (purchase && !useCurrencyHandler().spend(this.calculateCost(normalDef, 0, 1))) {
                 return false;
             }
+
             useFlag(normalDef.target, true);
+            for (const callback of this.upgradeCallbacks.get(id) ?? []) {
+                callback(normalDef.id);
+            }
+
             return true;
         }
 
@@ -267,17 +339,39 @@ class StatHandler {
         if (purchase && !useCurrencyHandler().spend(cost)) return false;
 
         if (!existing) {
-            savedUpgrades.push({ id: normalDef.id, accessor: namespace, levels: actualAmount });
+            savedUpgrades.push({ id: normalDef.id, levels: actualAmount });
         } else {
             savedUpgrades[index].levels = currentLevel + actualAmount;
         }
 
         this.update(normalDef.target);
+        for (const callback of this.upgradeCallbacks.get(id) ?? []) {
+            callback(normalDef.id);
+        }
+
         return true;
     }
 
     constructor() {
-        StatHandler.parseUpgrades(upgradesData);
+        this.parseUpgrades(upgradesData);
+
+        for (const def of this.upgradeDefs.values()) {
+            for (const requirement of def.requirements ?? []) {
+                if (!this.upgradeDefs.has(requirement)) {
+                    Logger.warning("StatHandler", `Unknown requirement ${requirement} on ${def.id}`);
+                }
+            }
+
+            if (def.continuous || def.source === undefined) continue;
+            if (!curves[def.curve ?? ""]) {
+                Logger.warning("StatHandler", `Unknown curve ${def.curve} on ${def.id}`);
+                continue;
+            }
+
+            useCurrencyHandler().registerCallback(() => {
+                if (this.getUpgradeLevel(def.id) > 0) this.update(def.target);
+            }, def.source);
+        }
 
         for (const stat in stats) {
             const def = stats[stat];

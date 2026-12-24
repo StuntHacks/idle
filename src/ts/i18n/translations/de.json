@@ -6,6 +6,9 @@
     "unlockedAt": "Freigeschalten bei",
     "currentEffect": "Aktueller Effekt:",
     "additive": "additiv",
+    "level": "Level $0/$1",
+    "requires": "Benötigt:",
+    "requiresAny": "Benötigt eines von:",
     "upgradesCompleted": "Alle jetztigen Upgrades abgeschlossen",
     "next": "Weiter",
     "gotIt": "Verstanden",
@@ -26,6 +29,7 @@
   "about": {
     "madeBy": "von stunthacks",
     "handwritten": "Hergestellt mit 100% handgemachtem Code",
+    "discord": "Tritt dem Discord bei",
     "icons": "Icons unter CC BY 3.0 von <a href='https://game-icons.net/' target='_blank'>game-icons.net</a> und unter Apache 2.0 von <a href='https://fonts.google.com/icons' target='_blank'>Google</a> zur Verfügung gestellt",
     "specialThanks": "Besonderen Dank an"
   },

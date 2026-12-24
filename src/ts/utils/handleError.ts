@@ -1,5 +1,6 @@
 import { SAVE_FILE_NAME } from "SaveHandler/SaveHandler";
 import { Logger } from "./Logger";
+import { resolveStack } from "./sourceMap";
 
 let crashed = false;
 
@@ -9,15 +10,23 @@ export const handleError = (e: unknown) => {
         return;
     }
     crashed = true;
+    console.error(e);
 
-    const report = (e instanceof Error ? e.stack ?? String(e) : String(e)) +
-        `\n\n ======== LOGS ======== \n\n` + Logger.getHistory() +
+    const stack = e instanceof Error ? e.stack ?? String(e) : String(e);
+    const details = `\n\n ======== LOGS ======== \n\n` + Logger.getHistory() +
         `\n\n ======== SAVE ======== \n\n` + localStorage.getItem(SAVE_FILE_NAME);
+
+    let report = stack + details;
 
     document.body.classList.add("error");
     const stackTrace = document.getElementById("stack-trace");
     if (stackTrace) stackTrace.textContent = report;
     else console.error(report);
+
+    resolveStack(stack).then((resolved) => {
+        report = resolved + details;
+        if (stackTrace) stackTrace.textContent = report;
+    }).catch((error) => console.error("Couldn't resolve stack trace:", error));
 
     const copyButton = document.getElementById("error-screen-copy-button");
     copyButton?.addEventListener("click", function () {

@@ -2,6 +2,7 @@ import { QuantumStage } from "./stages/quantum/Quantum";
 import { OfflineProgressUI } from "ui/OfflineProgress";
 import { Utils } from "utils/utils";
 import { Logger } from "utils/Logger";
+import { handleError } from "utils/handleError";
 import { initTranslator } from "i18n/i18n";
 import { UI } from "ui/UI";
 import { initSettings, useSettings } from "utils/SettingsHandler";
@@ -58,10 +59,6 @@ class Game {
         const offlineGap = Math.max(0, now - (useSave().timestamp ?? now));
         const noOfflineTime = useSettings().gameplay.settings.noOfflineTime?.value;
 
-        if (noOfflineTime) {
-            useSave((save) => save.startTime += offlineGap);
-        }
-
         if (!noOfflineTime && offlineGap > 5000) {
             await this.calculateOfflineProgress(offlineGap);
         } else {
@@ -103,6 +100,9 @@ class Game {
             this.delta = 0;
             this.calculateOfflineProgress(elapsed, true).then(() => {
                 this.lastTimestamp = undefined;
+            }).catch((e) => {
+                this.stop();
+                handleError(e);
             });
             return;
         }
@@ -121,6 +121,7 @@ class Game {
     }
 
     private tick(tickLength: number) {
+        useSave((save) => save.runTime += tickLength);
         for (const stage of this.stages) {
             stage.update(tickLength, this.catchingUp);
         }
@@ -139,31 +140,35 @@ class Game {
 
         const snapshot = useCurrencyHandler().snapshot();
 
-        return new Promise(resolve => {
+        return new Promise((resolve, reject) => {
             const processChunk = () => {
-                const chunkStart = performance.now();
+                try {
+                    const chunkStart = performance.now();
 
-                while (ticksDone < totalTicks) {
-                    this.tick(TICK_LENGTH);
-                    ticksDone++;
-                    if (performance.now() - chunkStart >= 16) break;
-                }
-
-                if (ticksDone < totalTicks) {
-                    setTimeout(processChunk, 0);
-                } else {
-                    this.catchingUp = false;
-                    const results: OfflineResults = useCurrencyHandler().diff(snapshot);
-
-                    if (!catchUp) {
-                        if (time > 60 * 1000) {
-                            OfflineProgressUI.renderProgress(results);
-                        } else {
-                            OfflineProgressUI.dismiss();
-                        }
+                    while (ticksDone < totalTicks) {
+                        this.tick(TICK_LENGTH);
+                        ticksDone++;
+                        if (performance.now() - chunkStart >= 16) break;
                     }
 
-                    resolve();
+                    if (ticksDone < totalTicks) {
+                        setTimeout(processChunk, 0);
+                    } else {
+                        this.catchingUp = false;
+                        const results: OfflineResults = useCurrencyHandler().diff(snapshot);
+
+                        if (!catchUp) {
+                            if (time > 60 * 1000) {
+                                OfflineProgressUI.renderProgress(results);
+                            } else {
+                                OfflineProgressUI.dismiss();
+                            }
+                        }
+
+                        resolve();
+                    }
+                } catch (e) {
+                    reject(e);
                 }
             };
 

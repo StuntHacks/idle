@@ -23,10 +23,12 @@ export class SaveHandler {
     }
 
     private mergeSaves(loaded: Partial<SaveFile>): SaveFile {
+        const now = Date.now();
+        const runTime = Math.max(0, (loaded.timestamp ?? now) - (loaded.startTime ?? now));
         const merged: SaveFile = mergeWith(
             {},
             getDefaultSave(),
-            { version: SAVE_FILE_VERSION, startTime: Date.now(), timestamp: Date.now() },
+            { version: SAVE_FILE_VERSION, startTime: now, runTime, timestamp: now },
             loaded,
             (objVal: unknown, srcVal: unknown) => {
                 if (srcVal instanceof Decimal) return srcVal;
@@ -195,6 +197,7 @@ export class SaveHandler {
         this.save = {
             ...save,
             startTime: Date.now(),
+            runTime: 0,
             version: SAVE_FILE_VERSION,
             timestamp: Date.now(),
         }

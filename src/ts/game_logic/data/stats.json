@@ -58,9 +58,9 @@
         "title": "stats.quantum.conversionEnergyScaling",
         "icon": "stat-energy_cost"
     },
-    "converter_efficiency": {
+    "converter_yield": {
         "base": 75,
-        "title": "stats.quantum.converterEfficiency"
+        "title": "stats.quantum.converterYield"
     },
     "max_conversion_input": {
         "base": 1e4,

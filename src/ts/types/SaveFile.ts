@@ -1,12 +1,13 @@
 import { SAVE_FILE_VERSION } from "SaveHandler/SaveHandler";
 import Decimal from "break_eternity.js";
 import { QuantumStageUnlocks } from "game_logic/stages/quantum/Quantum";
-import { Cost } from "game_logic/currencies/Currencies";
+import { Cost, CostCurrency } from "game_logic/currencies/Currencies";
 
 export interface SaveFile {
     version: typeof SAVE_FILE_VERSION;
     gameVersion?: string;
     startTime: number;
+    runTime: number;
     timestamp: number;
     currencies: {
         normal: SaveCurrency[];
@@ -40,7 +41,7 @@ export interface SaveFile {
 export type Flags = { [key: string]: boolean | Flags };
 export type QuantumFieldType = "lepton" | "quark" | "gluon" | "higgs" | "electroweak" | "neutrino";
 export type UpgradeType = "flag" | "additive" | "multiplicative" | "additive_multiplicative";
-export type RequirementMode = "all" | "any";
+export type RequirementMode = "all" | "any" | "allFull" | "anyFull";
 
 export interface UpgradeDef {
     id: string;
@@ -49,6 +50,9 @@ export interface UpgradeDef {
     target: string;
     type: UpgradeType;
     amount?: number;
+    source?: CostCurrency;
+    curve?: string;
+    scale?: number;
     cost: Cost[];
     costScaling?: number;
     levels?: number;
@@ -77,13 +81,11 @@ export type AnyUpgradeDef = UpgradeDef | ContinuousUpgradeDef;
 
 export interface SavedUpgrade {
     id: string;
-    accessor: string;
     levels: number;
 }
 
 export interface SavedContinuousUpgrade {
     id: string;
-    accessor: string;
     spent: Decimal;
 }
 

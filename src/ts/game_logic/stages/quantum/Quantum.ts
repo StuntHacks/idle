@@ -59,6 +59,7 @@ export class QuantumStage implements Stage {
     };
 
     private energyUpgrades: UpgradeElement[];
+    private forceUpgrades: UpgradeNodeElement[];
 
     constructor() {
         customElements.define("fluctuator-block", FluctuatorElement);
@@ -71,7 +72,7 @@ export class QuantumStage implements Stage {
         for (let i = 0; i < 4; i++) {
             const saved = converters[i] ?? { enabled: false, locked: true, acc: 0 };
             const element = requireChild<ConverterElement>(document, `particle-converter:nth-of-type(${i + 1})`);
-            const c = new ParticleConverter(i, element, this.enableConverter, saved.acc);
+            const c = new ParticleConverter(i, element, this.enableConverter, this.getEnergyCost, saved.acc);
             c.toggleLock(saved.locked);
             if (saved.enabled) this.activeConverters.push(i);
             this.converters.push(c);
@@ -90,6 +91,7 @@ export class QuantumStage implements Stage {
         });
 
         this.energyUpgrades = Array.from(document.querySelectorAll("#quantum-energy-upgrades stat-upgrade")).map(e => e as UpgradeElement);
+        this.forceUpgrades = Array.from(document.querySelectorAll("[data-tab='forces'] upgrade-node")).map(e => e as UpgradeNodeElement);
         this.updateConversionInput();
         this.updateConverters();
     }
@@ -137,7 +139,7 @@ export class QuantumStage implements Stage {
         QuantumUI.updateActiveConverters(this.activeConverters.length);
     }
 
-    private getEnergyCost(): Decimal {
+    private getEnergyCost = (): Decimal => {
         return new Decimal(useStat("conversion_energy_cost").total).multiply(
             useStat("conversion_energy_scaling").total.pow(this.conversionInput.log10())
         );
@@ -148,7 +150,7 @@ export class QuantumStage implements Stage {
         this.inputElement.textContent = Numbers.getFormatted(this.conversionInput, 0, { upper: "1e4" });
 
         for (const converter of this.converters) {
-            converter.setInput(this.conversionInput, this.getEnergyCost());
+            converter.setInput(this.conversionInput);
         }
     }
 
@@ -202,7 +204,8 @@ export class QuantumStage implements Stage {
     }
 
     private updateNewDots() {
-        let energy = false;
+        let energy = false, forces = false;
+
         for (const upgrade of this.energyUpgrades) {
             if (upgrade.canAfford() && !upgrade.isCompleted()) {
                 energy = true;
@@ -233,13 +236,23 @@ export class QuantumStage implements Stage {
         //     energy = true;
         // }
 
+        if (this.unlocks.forces) {
+            for (const upgrade of this.forceUpgrades) {
+                if (upgrade.canAfford() && !upgrade.isCompleted()) {
+                    forces = true;
+                    break;
+                }
+            }
+        }
+
         if (energy !== this.newDots.energy) {
             this.newDots.energy = energy;
             requireElement("quantum-tab-energy").classList.toggle("new", energy);
         }
 
-        if (this.unlocks.forces) {
-
+        if (forces !== this.newDots.forces) {
+            this.newDots.forces = forces;
+            requireElement("quantum-tab-forces").classList.toggle("new", forces);
         }
     }
 

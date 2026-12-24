@@ -17,7 +17,7 @@ export class ForceTreeElement extends HTMLElement {
 
     private drawConnections() {
         if (!this.upgrades) return;
-        const sectionRect = this.sectionElement.getBoundingClientRect();
+        const connectionRect = this.connectionElement.getBoundingClientRect();
         this.connectionElement.innerHTML = '';
 
         const positions: Record<string, { x: number; y: number }> = {};
@@ -26,22 +26,26 @@ export class ForceTreeElement extends HTMLElement {
             if (!element) continue;
             const r = element.getBoundingClientRect();
             positions[id] = {
-                x: r.left + r.width / 2 - sectionRect.left,
-                y: r.top + r.height / 2 - sectionRect.top
+                x: r.left + r.width / 2 - connectionRect.left,
+                y: r.top + r.height / 2 - connectionRect.top
             };
         }
 
         for (const upgrade of this.upgrades) {
             if (!upgrade.requirements) continue;
+
             const to = positions[upgrade.id];
             if (!to) continue;
+
             for (const req of upgrade.requirements) {
                 const from = positions[req];
                 if (!from) continue;
+
                 const half = 75 / 2;
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 const sameRow = Math.abs(from.y - to.y) < 1;
                 let d: string;
+
                 if (sameRow) {
                     const leftNode = from.x < to.x ? from : to;
                     const rightNode = from.x < to.x ? to : from;
@@ -54,6 +58,7 @@ export class ForceTreeElement extends HTMLElement {
                         ? `M ${x1} ${y1} L ${x2} ${y2}`
                         : `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
                 }
+
                 path.setAttribute('d', d);
                 path.setAttribute('stroke', '#555');
                 path.setAttribute('stroke-width', '4');
@@ -98,7 +103,7 @@ export class ForceTreeElement extends HTMLElement {
         this.sectionElement = requireChild(this, ".section");
         this.connectionElement = requireChild<SVGElement>(this, "svg.connections");
         const data = upgradeData.quantum.forces[this.className as "strong" | "weak" | "electromagnetic"];
-        this.upgrades = data?.upgrades as UpgradeDef[];
+        this.upgrades = data?.upgrades as unknown as UpgradeDef[];
         this.layout = data?.layout;
         this.populateUpgrades();
         this.drawConnections();
