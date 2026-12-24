@@ -16,7 +16,7 @@ export abstract class GenericUpgradeElement extends HTMLElement {
             return useFlag(this.upgrade.target);
         }
 
-        return this.upgrade.levels != null && this.getCurrentLevel() >= this.upgrade.levels;
+        return useStatHandler().getRemainingLevels(this.upgrade, this.getCurrentLevel()) === 0;
     }
 
     public canAfford(): boolean {

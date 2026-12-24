@@ -56,6 +56,16 @@ class StatHandler {
         });
     }
 
+    public getUpgradeAmount(def: UpgradeDef): Decimal | null {
+        if (def.source === undefined) return def.amount == null ? null : new Decimal(def.amount);
+
+        const curve = curves[def.curve ?? ""];
+        if (!curve) return null;
+        const value = curve(useCurrencyHandler().getAmount(def.source), def.scale ?? 1);
+
+        return def.type === "multiplicative" ? value : value.minus(1);
+    }
+
     public update(stat: string) {
         if (!this.stats[stat]) {
             Logger.error("StatHandler", `Unknown stat "${stat}"`);
@@ -84,20 +94,21 @@ class StatHandler {
         let continuousAdditiveMultiplicativeSum = new Decimal(0);
 
         for (const { saved, def } of relevant) {
-            if (def.amount == null) {
+            const amount = this.getUpgradeAmount(def);
+            if (!amount) {
                 Logger.warning("StatHandler", `Upgrade "${def.id}" has no amount!`);
                 continue;
             }
 
             switch (def.type) {
                 case "additive":
-                    additive = additive.plus(def.amount * saved.levels);
+                    additive = additive.plus(amount.multiply(saved.levels));
                     break;
                 case "multiplicative":
-                    multiplicative = multiplicative.multiply(new Decimal(def.amount).pow(saved.levels));
+                    multiplicative = multiplicative.multiply(amount.pow(saved.levels));
                     break;
                 case "additive_multiplicative":
-                    additiveMultiplicativeSum = additiveMultiplicativeSum.plus(def.amount * saved.levels);
+                    additiveMultiplicativeSum = additiveMultiplicativeSum.plus(amount.multiply(saved.levels));
                     break;
             }
         }
@@ -210,15 +221,16 @@ class StatHandler {
     }
 
     public getUpgradeEffect(def: UpgradeDef, currentLevel: number): Decimal | null {
-        if (def.amount == null || currentLevel === 0) return null;
+        const amount = this.getUpgradeAmount(def);
+        if (!amount || currentLevel === 0) return null;
 
         switch (def.type) {
             case "additive":
-                return new Decimal(def.amount * currentLevel);
+                return amount.multiply(currentLevel);
             case "multiplicative":
-                return new Decimal(def.amount).pow(currentLevel);
+                return amount.pow(currentLevel);
             case "additive_multiplicative":
-                return new Decimal(1).plus(def.amount * currentLevel);
+                return amount.multiply(currentLevel).plus(1);
             case "flag":
                 return null;
         }
@@ -336,6 +348,16 @@ class StatHandler {
                     Logger.warning("StatHandler", `Unknown requirement ${requirement} on ${def.id}`);
                 }
             }
+
+            if (def.continuous || def.source === undefined) continue;
+            if (!curves[def.curve ?? ""]) {
+                Logger.warning("StatHandler", `Unknown curve ${def.curve} on ${def.id}`);
+                continue;
+            }
+
+            useCurrencyHandler().registerCallback(() => {
+                if (this.getUpgradeLevel(def.id) > 0) this.update(def.target);
+            }, def.source);
         }
 
         for (const stat in stats) {

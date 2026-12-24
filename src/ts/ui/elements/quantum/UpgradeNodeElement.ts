@@ -1,7 +1,7 @@
 import { UpgradeDef } from "types/SaveFile";
 import { IconElement } from "../IconElement";
 import { useStat, useStatHandler } from "game_logic/StatHandler";
-import { useTranslation } from "i18n/i18n";
+import { useTranslation, useTranslator } from "i18n/i18n";
 import { Numbers } from "numbers/numbers";
 import Decimal from "break_eternity.js";
 import { Cost, CostCurrency, useCurrency, useCurrencyHandler } from "game_logic/currencies/Currencies";
@@ -12,6 +12,7 @@ import { GenericUpgradeElement } from "../abstract/GenericUpgradeElement";
 export class UpgradeNodeElement extends GenericUpgradeElement {
     private tooltip?: ToolTip;
     private levelElement?: HTMLSpanElement;
+    private effectElement?: HTMLSpanElement;
     private requirementsElement?: HTMLDivElement;
     private costListElement?: HTMLDivElement;
     private lastRendered?: string;
@@ -146,16 +147,30 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
             return [useTranslation(any && lines.length > 1 ? "misc.requiresAny" : "misc.requires"), ...lines];
         };
 
+        const getEffect = () => {
+            if (!this.upgrade.effect) return "";
+            const amount = this.upgrade.source !== undefined ? useStatHandler().getUpgradeAmount(this.upgrade) : null;
+            return useTranslator().interpolate(
+                useTranslation(this.upgrade.effect),
+                amount ? [Numbers.getFormatted(amount, 3)] : []
+            );
+        };
+
         const level = this.getCurrentLevel();
         const completed = this.isCompleted();
         const requirements = completed ? [] : getRequirements();
-        const state = `${level}:${completed}:${requirements.join()}`;
+        const effect = getEffect();
+        const state = `${level}:${completed}:${requirements.join()}:${effect}`;
         if (state === this.lastRendered) return;
         this.lastRendered = state;
 
         this.levelElement.hidden = !this.upgrade.levels;
         if (this.upgrade.levels) {
             this.levelElement.innerText = `${level} / ${String(this.upgrade.levels)}`;
+        }
+
+        if (this.effectElement) {
+            this.effectElement.innerText = effect;
         }
 
         this.requirementsElement.hidden = requirements.length === 0;
@@ -214,12 +229,14 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
             tooltip.appendChild(title);
 
-            const lines: string[] = [];
             if (this.upgrade.effect) {
-                lines.push(useTranslation(this.upgrade.effect));
+                this.effectElement = document.createElement("span");
+                this.effectElement.classList.add("flavor-text");
+                tooltip.appendChild(this.effectElement);
             }
 
-            if (this.upgrade.type !== "flag") {
+            const lines: string[] = [];
+            if (this.upgrade.type !== "flag" && this.upgrade.source === undefined) {
                 const statTitle = useTranslation(useStat(this.upgrade.target)?.title ?? this.upgrade.target);
                 const value = new Decimal(this.upgrade.amount);
                 const inverse = this.upgrade.target === "conversion_speed" && this.upgrade.type === "multiplicative";
@@ -270,6 +287,12 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
         for (const cost of this.upgrade.cost) {
             useCurrencyHandler().registerCallback(this.checkAffordable, cost.currency);
+        }
+
+        if (this.upgrade.source !== undefined) {
+            useCurrencyHandler().registerCallback(() => {
+                if (this.tooltip?.isOpen()) this.updateTooltip();
+            }, this.upgrade.source);
         }
 
         for (const requirement of this.upgrade.requirements ?? []) {

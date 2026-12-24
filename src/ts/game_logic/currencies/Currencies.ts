@@ -62,6 +62,16 @@ export class CurrencyHandler {
         this.quarks.lockFlavor(flavor);
     }
 
+    public getAmount(currency: CostCurrency): Decimal {
+        if (typeof currency !== "string") {
+            return currency.quarks.reduce((sum, filter) => sum.plus(this.quarks.available(filter)), new Decimal(0));
+        }
+
+        const found = this.get(currency);
+        if (!found) return new Decimal(0);
+        return found.inferred ? found.handler.getAmount() : found.amount;
+    }
+
     public canAfford(costs: Cost | Cost[]): boolean {
         const check = (cost: Cost) => {
             if (typeof cost.currency !== "string") {

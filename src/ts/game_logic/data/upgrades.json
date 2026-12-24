@@ -333,8 +333,11 @@
                         "id": "preconfinement",
                         "title": "upgrades.quantum.forces.strong.preconfinement.title",
                         "effect": "upgrades.quantum.forces.strong.preconfinement.effect",
-                        "target": "quantum.preconfinement",
-                        "type": "flag",
+                        "target": "converter_yield",
+                        "type": "multiplicative",
+                        "source": "bosons-gluon",
+                        "curve": "linear",
+                        "scale": 0.01,
                         "cost": [
                             {
                                 "currency": {
