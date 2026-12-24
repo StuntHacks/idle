@@ -49,26 +49,10 @@ export class UpgradeElement extends GenericUpgradeElement {
 
     private updateCurrentEffect() {
         if (!this.currentEffectElement || !this.tooltip) return;
-        this.tooltip.hidden = this.getCurrentLevel() === 0;
 
-        const level = this.getCurrentLevel();
-        const effect = useStatHandler().getUpgradeEffect(this.upgrade, level);
-        const label = useTranslation(useStat(this.upgrade.target)?.title);
-
-        if (effect === null) {
-            this.currentEffectElement.innerText = useTranslation("misc.noEffect");
-            return;
-        }
-
-        switch (this.upgrade.type) {
-            case "additive":
-                this.currentEffectElement.innerText = `${label} +${Numbers.getFormatted(effect, 2)}`;
-                break;
-            case "multiplicative":
-            case "additive_multiplicative":
-                this.currentEffectElement.innerText = `${label} x${Numbers.getFormatted(effect, 2)}`;
-                break;
-        }
+        const effects = this.getCurrentEffect();
+        this.tooltip.hidden = effects.length === 0;
+        this.currentEffectElement.innerText = effects.join("\n");
     }
 
     private updateLevels() {

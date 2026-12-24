@@ -13,6 +13,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     private tooltip?: ToolTip;
     private levelElement?: HTMLSpanElement;
     private effectElement?: HTMLSpanElement;
+    private currentEffectElement?: HTMLDivElement;
     private requirementsElement?: HTMLDivElement;
     private costListElement?: HTMLDivElement;
     private lastRendered?: string;
@@ -53,7 +54,7 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
     }
 
     public updateTooltip() {
-        if (!this.tooltip || !this.levelElement || !this.requirementsElement || !this.costListElement) return;
+        if (!this.tooltip || !this.levelElement || !this.currentEffectElement || !this.requirementsElement || !this.costListElement) return;
 
         const renderCost = (costs: Cost[]) => {
             if (!this.costListElement) return;
@@ -160,7 +161,8 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
         const completed = this.isCompleted();
         const requirements = completed ? [] : getRequirements();
         const effect = getEffect();
-        const state = `${level}:${completed}:${requirements.join()}:${effect}`;
+        const currentEffect = this.getCurrentEffect();
+        const state = `${level}:${completed}:${requirements.join()}:${effect}:${currentEffect.join()}`;
         if (state === this.lastRendered) return;
         this.lastRendered = state;
 
@@ -173,13 +175,18 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
             this.effectElement.innerText = effect;
         }
 
-        this.requirementsElement.hidden = requirements.length === 0;
-        this.requirementsElement.replaceChildren(...requirements.map((text, i) => {
-            const line = document.createElement("span");
-            line.classList.toggle("flavor-text", i > 0);
-            line.innerText = text;
-            return line;
-        }));
+        const renderLines = (element: HTMLElement, lines: string[]) => {
+            element.hidden = lines.length === 0;
+            element.replaceChildren(...lines.map((text, i) => {
+                const line = document.createElement("span");
+                line.classList.toggle("flavor-text", i > 0);
+                line.innerText = text;
+                return line;
+            }));
+        };
+
+        renderLines(this.currentEffectElement, currentEffect.length > 0 ? [useTranslation("misc.currentEffect"), ...currentEffect] : []);
+        renderLines(this.requirementsElement, requirements);
 
         if (completed) {
             this.costListElement.hidden = true;
@@ -237,22 +244,8 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
 
             const lines: string[] = [];
             if (this.upgrade.type !== "flag" && this.upgrade.source === undefined) {
-                const statTitle = useTranslation(useStat(this.upgrade.target)?.title ?? this.upgrade.target);
-                const value = new Decimal(this.upgrade.amount);
-                const inverse = this.upgrade.target === "conversion_speed" && this.upgrade.type === "multiplicative";
-                const amount = Numbers.getFormatted(inverse ? new Decimal(1).div(value) : value, 3);
-
-                switch (this.upgrade.type) {
-                    case "additive":
-                        lines.push(`${statTitle} +${amount}`);
-                        break;
-                    case "multiplicative":
-                        lines.push(`${statTitle} x${amount}`);
-                        break;
-                    case "additive_multiplicative":
-                        lines.push(`${statTitle} x${amount} (${useTranslation("misc.additive")})`);
-                        break;
-                }
+                const text = this.getEffectText(new Decimal(this.upgrade.amount), 3);
+                lines.push(this.upgrade.type === "additive_multiplicative" ? `${text} (${useTranslation("misc.additive")})` : text);
             }
 
             for (const line of lines) {
@@ -262,8 +255,12 @@ export class UpgradeNodeElement extends GenericUpgradeElement {
                 tooltip.appendChild(effect);
             }
 
+            this.currentEffectElement = document.createElement("div");
+            this.currentEffectElement.classList.add("lines");
+            tooltip.appendChild(this.currentEffectElement);
+
             this.requirementsElement = document.createElement("div");
-            this.requirementsElement.classList.add("requirements");
+            this.requirementsElement.classList.add("lines");
             tooltip.appendChild(this.requirementsElement);
 
             this.costListElement = document.createElement("div");

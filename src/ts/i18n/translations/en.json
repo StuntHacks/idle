@@ -359,7 +359,7 @@
           },
           "preconfinement": {
             "title": "Preconfinement",
-            "effect": "Gluons multiply converter yield by $0"
+            "effect": "Gluons multiply converter yield"
           }
         }
       }
