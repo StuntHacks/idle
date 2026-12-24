@@ -1,0 +1,29 @@
+.progress-bar {
+    height: 30px;
+    border-radius: 5px;
+    background-color: #1d1d1d;
+
+    .progress-fill {
+        --gradient-width: 1000px;
+        --gradient-direction-reverse: 270deg;
+
+        height: 100%;
+        width: 50%;
+        @include gradient-gluon;
+        background: var(--gradient-repeating);
+        background-size: var(--gradient-width) 100%;
+        border-radius: 5px;
+        box-shadow: 0 0 10px 0px rgba(0, 255, 136, 0.6);
+        animation: move-progress-gradient 10s linear infinite;
+
+        @keyframes move-progress-gradient {
+            from {
+                background-position-x: 0;
+            }
+    
+            to {
+                background-position-x: var(--gradient-width);
+            }
+        }
+    }
+}

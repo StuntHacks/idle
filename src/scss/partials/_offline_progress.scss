@@ -24,8 +24,17 @@
         pointer-events: none;
     }
 
+    .progress-bar {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 20px;
+        opacity: 0;
+        transition: opacity 250ms;
+    }
+
     &.calculating {
-        .title-section {
+        .title-section,
+        .progress-bar {
             opacity: 1;
         }
 
@@ -239,6 +248,10 @@
             @media screen and (max-width: 529px) {
                 width: 100%;
                 border-radius: 0;
+            }
+
+            .group:empty {
+                display: none;
             }
 
             .gain {

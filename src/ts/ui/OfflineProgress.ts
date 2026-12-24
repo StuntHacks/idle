@@ -8,17 +8,24 @@ import { Currency, useCurrency } from "game_logic/currencies/Currencies";
 import { requireElement } from "utils/dom";
 
 export class OfflineProgressUI {
+    private static progressBar: HTMLElement;
+
     public static prepare() {
         requireElement("offline-progress").classList.add("calculating");
     }
 
     public static initialize() {
+        OfflineProgressUI.progressBar = requireElement("offline-progress-bar");
         requireElement("offline-progress-button").addEventListener("click", () => OfflineProgressUI.dismiss());
     }
 
     public static dismiss() {
         UI.selectStartingTab();
         requireElement("offline-progress").classList.add("dismissed");
+    }
+
+    public static setProgress(percentage: number) {
+        OfflineProgressUI.progressBar.style.width = `${Math.min(Math.max(percentage, 0), 100)}%`;
     }
 
     public static setDuration(duration: string) {
