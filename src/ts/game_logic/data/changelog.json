@@ -38,5 +38,13 @@
         "changes": [
             "Implemented proper fluctuator upgrading"
         ]
+    },
+    {
+        "version": "0.0.16",
+        "date": "24.12.2026",
+        "changes": [
+            "Implemented force tree logic",
+            "Added open graph data"
+        ]
     }
 ]
