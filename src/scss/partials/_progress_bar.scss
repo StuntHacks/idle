@@ -6,6 +6,7 @@
     .progress-fill {
         --gradient-width: 1000px;
         --gradient-direction-reverse: 270deg;
+        --glow-color: rgba(0, 255, 136, 0.6);
 
         height: 100%;
         width: 50%;
@@ -13,7 +14,7 @@
         background: var(--gradient-repeating);
         background-size: var(--gradient-width) 100%;
         border-radius: 5px;
-        box-shadow: 0 0 10px 0px rgba(0, 255, 136, 0.6);
+        box-shadow: 0 0 10px 0px var(--glow-color);
         animation: move-progress-gradient 10s linear infinite;
 
         @keyframes move-progress-gradient {

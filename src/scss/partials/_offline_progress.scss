@@ -30,6 +30,11 @@
         margin: 0 20px;
         opacity: 0;
         transition: opacity 250ms;
+
+        .progress-fill {
+            @include gradient-photon;
+            --glow-color: rgba(255, 242, 0, 0.6);
+        }
     }
 
     &.calculating {
