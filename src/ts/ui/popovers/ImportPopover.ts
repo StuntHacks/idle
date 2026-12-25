@@ -1,3 +1,4 @@
+import { useGame } from "game_logic/Game";
 import { useTranslation } from "i18n/i18n";
 import { ImportResult, useSaveHandler } from "SaveHandler/SaveHandler";
 import { PopoverElement } from "ui/elements/PopoverElement";
@@ -34,6 +35,7 @@ export class ImportPopover extends PopoverElement {
         const result: ImportResult = useSaveHandler().importData(data);
         switch (result) {
             case "ok":
+                useGame().stop();
                 useSaveHandler().reloadWithoutSaving();
                 break;
             case "invalid":
