@@ -33,6 +33,7 @@
 
         .progress-fill {
             @include gradient-photon;
+            --gradient-width: 500px;
             --glow-color: rgba(255, 242, 0, 0.6);
         }
     }
