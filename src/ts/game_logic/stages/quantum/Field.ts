@@ -6,6 +6,7 @@ import { useStat } from "game_logic/StatHandler";
 import { useCurrencyHandler } from "game_logic/currencies/Currencies";
 import { UI } from "ui/UI";
 import { requireElement } from "utils/dom";
+import { Utils } from "utils/utils";
 
 interface FieldColor {
     start: string;
@@ -50,29 +51,13 @@ export class QuantumField {
     private particles: ParticleModel[] = []
     private multiParticle?: ParticleModel;
     private multiChance: number = 0;
-    private multiCounter: number = 0;
-
-    private getParticle(): [ParticleModel, index: number] {
-        // todo: think about reintroducing multiCounter threshold?
-        if (this.multiParticle && this.multiCounter >= 0 && Math.random() < this.multiChance) {
-            this.multiCounter = 0;
-            return [this.multiParticle, -1];
-        }
-
-        this.multiCounter++;
-        const index = Math.floor(Math.random() * this.particles.length);
-        return [this.particles[index], index];
-    }
 
     public getPosition(): DOMRect {
         return this.fieldPosition;
     }
 
-    private getHashFromParticle(particle: ParticleModel): string {
-        let hash = "";
-        hash += `${particle.type}s`;
-
-        hash += `-${particle.flavors[Math.floor(Math.random() * particle.flavors.length)]}`;
+    private getHashFromParticle(particle: ParticleModel, flavor: string): string {
+        let hash = `${particle.type}s-${flavor}`;
 
         if (particle.color) {
             hash += `-${particle.color}`;
@@ -81,48 +66,55 @@ export class QuantumField {
         return hash;
     }
 
-    public gainParticle(position: number, catchingUp: boolean = false, click: boolean = false) {
-        if (this.locked) return;
+    public gainParticles(totalCount: number, position: number, catchingUp: boolean = false, click: boolean = false) {
+        if (this.locked || !this.particles.length) return;
 
-        const [particle, index] = this.getParticle();
-        const hash = this.getHashFromParticle(particle);
-        const amount = QuantumStage.getParticleAmount(particle).multiply(useStat("field_gain").total).floor();
-        const baseHash = index === -1 && particle.type === "quark" ? hash.replace("-rgb", "") : hash;
+        const handleParticle = (count: number, particle: ParticleModel, index: number) => {
+            Utils.splitEvenly(count, particle.flavors.length).forEach((flavorCount, flavorIndex) => {
+                if (!flavorCount) return;
 
-        if (index === -1) {
-            if (particle.type === "quark") {
-                const colors = ["red", "green", "blue"];
-                for (const color of colors) {
-                    useCurrencyHandler().gain(`${baseHash}-${color}`, amount);
+                const flavor = particle.flavors[flavorIndex];
+                const hash = this.getHashFromParticle(particle, flavor);
+                const amount = QuantumStage.getParticleAmount(particle).multiply(useStat("field_gain").total).floor().multiply(flavorCount);
+
+                if (index === -1 && particle.type === "quark") {
+                    const colors = ["red", "green", "blue"];
+                    for (const color of colors) {
+                        useCurrencyHandler().gain(`${hash}-${color}`, amount);
+                    }
+
+                    if (!catchingUp) {
+                        UI.spawnGainElement(
+                            "quantum-resource-gain-container",
+                            hash,
+                            amount,
+                            position - (click ? 11 : 0),
+                            this.fieldPosition.y + (this.fieldPosition.height / 2) - 20,
+                            false,
+                            `particle quark ${hash.split("-")[1]} rgb`
+                        );
+                    }
+                } else {
+                    useCurrencyHandler().gain(hash, amount);
+                    if (!catchingUp) {
+                        UI.spawnGainElement("quantum-resource-gain-container", hash, amount, position - (click ? 11 : 0), this.fieldPosition.y + (this.fieldPosition.height / 2) - 20);
+                    }
                 }
-                if (!catchingUp) {
-                    UI.spawnGainElement(
-                        "quantum-resource-gain-container",
-                        hash,
-                        amount,
-                        position - (click ? 11 : 0),
-                        this.fieldPosition.y + (this.fieldPosition.height / 2) - 20,
-                        false,
-                        `particle quark ${baseHash.split("-")[1]} rgb`
-                    );
+
+                if (!catchingUp && (click || !useSettings().display.settings.stillFields.value)) {
+                    const down = hash.includes("down") || hash.includes("bottom") || hash.includes("minus");
+                    this.fieldElement.ripple(position, index, down);
                 }
-            } else {
-                useCurrencyHandler().gain(hash, amount);
-                if (!catchingUp) {
-                    UI.spawnGainElement("quantum-resource-gain-container", hash, amount, position - (click ? 11 : 0), this.fieldPosition.y + (this.fieldPosition.height / 2) - 20);
-                }
-            }
-        } else {
-            useCurrencyHandler().gain(hash, amount);
-            if (!catchingUp) {
-                UI.spawnGainElement("quantum-resource-gain-container", hash, amount, position - (click ? 11 : 0), this.fieldPosition.y + (this.fieldPosition.height / 2) - 20);
-            }
+            });
         }
 
-        if (!catchingUp && (click || !useSettings().display.settings.stillFields.value)) {
-            const down = baseHash.includes("down") || baseHash.includes("bottom") || baseHash.includes("minus");
-            this.fieldElement.ripple(position, index, down);
-        }
+        const multi = this.multiParticle ? Utils.randomRound(totalCount * this.multiChance) : 0;
+        const singles = Utils.splitEvenly(totalCount - multi, this.particles.length);
+
+        if (this.multiParticle) handleParticle(multi, this.multiParticle, -1);
+        singles.forEach((count, index) => {
+            handleParticle(count, this.particles[index], index);
+        });
     }
 
     private updatePosition() {
@@ -185,7 +177,7 @@ export class QuantumField {
                 let now = performance.now();
                 if ((now - this.lastClick) < this.clickDelay) return;
                 this.lastClick = now;
-                this.gainParticle(position, false, true);
+                this.gainParticles(1, position, false, true);
             });
         }
 
