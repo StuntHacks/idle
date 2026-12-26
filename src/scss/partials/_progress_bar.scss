@@ -2,6 +2,18 @@
     height: 30px;
     border-radius: 5px;
     background-color: #1d1d1d;
+    position: relative;
+
+    &::before {
+        content: attr(data-label);
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #aaa;
+        font-weight: bold;
+        text-shadow: 0 0 5px #000;
+    }
 
     .progress-fill {
         --gradient-width: 1000px;

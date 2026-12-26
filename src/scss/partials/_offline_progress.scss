@@ -18,7 +18,8 @@
     overflow-x: hidden;
 
     .title-section,
-    .button-section {
+    .speedup-buttons,
+    .accept-button {
         transition: opacity 250ms;
         opacity: 0;
         pointer-events: none;
@@ -31,6 +32,11 @@
         opacity: 0;
         transition: opacity 250ms;
 
+        &::before {
+            font-family: var(--font-mono);
+            color: #777;
+        }
+
         .progress-fill {
             @include gradient-photon;
             --gradient-width: 500px;
@@ -40,8 +46,13 @@
 
     &.calculating {
         .title-section,
-        .progress-bar {
+        .progress-bar,
+        .speedup-buttons {
             opacity: 1;
+        }
+
+        .speedup-buttons {
+            pointer-events: auto;
         }
 
         h1 {
@@ -50,8 +61,12 @@
     }
 
     &.displaying {
+        .speedup-buttons {
+            margin-bottom: -3rem;
+        }
+
         .title-section,
-        .button-section {
+        .accept-button {
             opacity: 1;
             pointer-events: auto;
         }
@@ -62,17 +77,19 @@
         pointer-events: none;
 
         .title-section,
-        .button-section {
+        .accept-button,
+        .speedup-buttons {
             pointer-events:  none;
         }
 
         .title-section,
-        .button-section,
+        .accept-button,
+        .speedup-buttons,
         #offline-results {
             opacity: 0;
         }
 
-        button {
+        #offline-progress-accept {
             background-color: #3a3a3a;
             color: #fffc;
 
@@ -83,7 +100,7 @@
     }
 
     .title-section,
-    .button-section {
+    .accept-button {
         position: sticky;
         z-index: 100;
         width: 100%;
@@ -94,6 +111,17 @@
         box-sizing: border-box;
         box-shadow: 0 0 10px 5px #000;
         transition: opacity 250ms;
+    }
+
+    .speedup-buttons {
+        display: flex;
+        padding: 0 1rem;
+        gap: 1rem;
+        margin-top: 1rem;
+
+        button {
+            flex-grow: 0;
+        }
     }
 
     .title-section {
@@ -113,7 +141,7 @@
         }
     }
 
-    .button-section {
+    .accept-button {
         bottom: 0;
         height: fit-content;
         padding-bottom: 4rem;
@@ -125,7 +153,7 @@
         }
     }
 
-    button {
+    #offline-progress-accept {
         animation: fadeIn 500ms ease forwards;
         border: none;
         background-color: #292929;

@@ -15,6 +15,12 @@
     user-select: none;
     text-decoration: none;
 
+    &.disabled {
+        pointer-events: none;
+        color: #444;
+        --color: #fff2
+    }
+
     &:hover {
         background-color: var(--hover);
     }

@@ -15,6 +15,9 @@
     "offlineProgressCalc": "Calculating offline progress...",
     "offlineProgress": "Offline results:",
     "letMeIn": "Let me in",
+    "speedUpOffline": "Speed up",
+    "skipOffline": "Skip",
+    "ticksLeft": "$0 ticks left",
     "ok": "Ok",
     "unlocks": {
       "quantum": {
