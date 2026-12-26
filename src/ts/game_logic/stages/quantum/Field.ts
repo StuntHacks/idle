@@ -21,7 +21,7 @@ export interface FieldModel {
     thick?: boolean;
     multi?: {
         type: ParticleType;
-        flavor?: string | string[];
+        flavors: string[];
         color?: string;
         chance?: number;
         chanceOverride?: {
@@ -31,7 +31,7 @@ export interface FieldModel {
     };
     subFields: {
         type: ParticleType;
-        flavor?: string | string[];
+        flavors: string[];
         color?: string;
         fieldColor: FieldColor;
         requirement?: string;
@@ -72,11 +72,7 @@ export class QuantumField {
         let hash = "";
         hash += `${particle.type}s`;
 
-        if (Array.isArray(particle.flavor)) {
-            hash += `-${particle.flavor[Math.floor(Math.random() * particle.flavor.length)]}`;
-        } else {
-            hash += `-${particle.flavor}`;
-        }
+        hash += `-${particle.flavors[Math.floor(Math.random() * particle.flavors.length)]}`;
 
         if (particle.color) {
             hash += `-${particle.color}`;
@@ -138,7 +134,7 @@ export class QuantumField {
         const subFields = this.data.subFields.filter((sub) => !sub.requirement || useFlag(sub.requirement));
         this.particles = subFields.map((sub) => ({
             type: sub.type,
-            flavor: sub.flavor,
+            flavors: sub.flavors,
             color: sub.color
         }));
         this.fieldElement.setSubFields(subFields);
@@ -173,7 +169,7 @@ export class QuantumField {
         if (field.multi) {
             this.multiParticle = {
                 type: field.multi.type,
-                flavor: field.multi.flavor,
+                flavors: field.multi.flavors,
                 color: field.multi.color
             };
             this.updateMultiChance();

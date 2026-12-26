@@ -166,13 +166,13 @@ export class QuantumStage implements Stage {
             return useStat("quark_gain").total
                     .multiply(useStat("fermion_gain").total);
         } else if (particle.type === "boson") {
-            switch (particle.flavor) {
+            switch (particle.flavors[0]) {
                 case "gluon":
                     return useStat("gluon_gain").total
                         .multiply(useStat("boson_gain").total);
             }
         } else if (particle.type === "lepton") {
-            switch (particle.flavor) {
+            switch (particle.flavors[0]) {
                 case "electron":
                     return useStat("electron_gain").total
                         .multiply(useStat("fermion_gain").total);
@@ -276,7 +276,7 @@ export class QuantumStage implements Stage {
 export type ParticleType = "lepton" | "quark" | "boson";
 export interface ParticleModel {
     type: string;
-    flavor?: string | string[];
+    flavors: string[];
     color?: string;
     multi?: boolean;
 }
