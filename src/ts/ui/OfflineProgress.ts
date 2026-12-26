@@ -1,4 +1,4 @@
-import { OfflineResults } from "game_logic/Game";
+import { OfflineResults, useGame } from "game_logic/Game";
 import { TranslatedElement } from "./elements/TranslatedElement";
 import { UI } from "./UI";
 import { useSettings } from "utils/SettingsHandler";
@@ -6,9 +6,13 @@ import { Numbers } from "numbers/numbers";
 import { Energy } from "game_logic/currencies/inferred/Energy";
 import { Currency, useCurrency } from "game_logic/currencies/Currencies";
 import { requireElement } from "utils/dom";
+import { useTranslation, useTranslator } from "i18n/i18n";
 
 export class OfflineProgressUI {
+    private static progressBarContainer: HTMLElement;
     private static progressBar: HTMLElement;
+    private static speedupButton: HTMLElement;
+    private static skipButton: HTMLElement;
 
     public static prepare() {
         requireElement("offline-progress").classList.add("calculating");
@@ -16,7 +20,12 @@ export class OfflineProgressUI {
 
     public static initialize() {
         OfflineProgressUI.progressBar = requireElement("offline-progress-bar");
-        requireElement("offline-progress-button").addEventListener("click", () => OfflineProgressUI.dismiss());
+        OfflineProgressUI.progressBarContainer = OfflineProgressUI.progressBar.parentElement!;
+        requireElement("offline-progress-accept").addEventListener("click", () => OfflineProgressUI.dismiss());
+        OfflineProgressUI.speedupButton = requireElement("offline-progress-speedup");
+        OfflineProgressUI.speedupButton.addEventListener("click", () => useGame().speedUpOffline());
+        OfflineProgressUI.skipButton = requireElement("offline-progress-skip");
+        OfflineProgressUI.skipButton.addEventListener("click", () => useGame().skipOffline());
     }
 
     public static dismiss() {
@@ -24,8 +33,16 @@ export class OfflineProgressUI {
         requireElement("offline-progress").classList.add("dismissed");
     }
 
-    public static setProgress(percentage: number) {
+    public static setProgress(percentage: number, ticks: number) {
         OfflineProgressUI.progressBar.style.width = `${Math.min(Math.max(percentage, 0), 100)}%`;
+        OfflineProgressUI.progressBarContainer.dataset.label = useTranslator().interpolate(
+            useTranslation("misc.ticksLeft"),
+            [(ticks).toLocaleString(useSettings().general.settings.language?.value ?? "en")]
+        );
+
+        if (ticks <= 500) {
+            OfflineProgressUI.speedupButton.classList.add("disabled");
+        }
     }
 
     public static setDuration(duration: string) {

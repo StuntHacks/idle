@@ -1,4 +1,3 @@
-import { IconElement } from "./elements/IconElement";
 import { requireElement } from "utils/dom";
 
 class TutorialManager {
@@ -9,7 +8,7 @@ class TutorialManager {
     }
 
     public show(tutorial: string) {
-        
+        void tutorial;
     }
 }
 

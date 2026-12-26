@@ -14,6 +14,7 @@ import { ImportPopover } from "./popovers/ImportPopover";
 import { CustomElements } from "./CustomElements";
 import { requireChild, requireElement } from "utils/dom";
 import { AboutUI } from "./About";
+import { useGame } from "game_logic/Game";
 
 export class UI {
     private static saveIndicator: HTMLElement;
@@ -131,11 +132,13 @@ export class UI {
         });
 
         requireElement("reset-button").addEventListener("auxclick", () => {
+            useGame().stop();
             useSaveHandler().reset(true);
             useSaveHandler().reloadWithoutSaving();
         });
 
         requireElement("reset-button").addEventListener("click", () => {
+            useGame().stop();
             useSaveHandler().reset();
             useSaveHandler().reloadWithoutSaving();
         });

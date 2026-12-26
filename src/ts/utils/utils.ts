@@ -16,7 +16,7 @@ export namespace Utils {
     export const getTimeString = (timestamp: number): string => {
         const secondsInYear = 365 * 24 * 60 * 60;
         const secondsInDay = 24 * 60 * 60;
-        
+
         let totalSeconds = Math.floor(timestamp / 1000);
         const years = Math.floor(totalSeconds / secondsInYear);
         totalSeconds %= secondsInYear;
@@ -55,5 +55,22 @@ export namespace Utils {
         }
 
         return 0;
+    }
+
+    export const splitEvenly = (amount: number, parts: number): number[] => {
+        const split = Math.floor(amount / parts);
+        const remainder = amount % parts;
+        const result = Array(parts).fill(split);
+
+        const start = Math.floor(Math.random() * parts);
+        for (let i = 0; i < remainder; i++) {
+            result[(start + i) % parts]++;
+        }
+
+        return result;
+    }
+
+    export const randomRound = (value: number): number => {
+        return Math.floor(value + Math.random());
     }
 }

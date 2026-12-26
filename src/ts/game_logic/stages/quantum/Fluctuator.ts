@@ -102,7 +102,7 @@ export class QuantumFluctuator {
         if (this.acc >= interval) {
             const num = Math.floor(this.acc / interval);
             this.acc -= num * interval;
-            this.field.gainParticle(catchingUp ? 0 : this.getRandomPosition(), catchingUp)
+            this.field.gainParticles(num, catchingUp ? 0 : this.getRandomPosition(), catchingUp)
         }
     }
 

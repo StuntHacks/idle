@@ -29,6 +29,7 @@ class Game {
     private stages: Stage[];
     private catchingUp: boolean = false;
     private stopped: boolean = false;
+    private offline?: { time: number, ticks: number };
 
     constructor() {
         initSettings();
@@ -127,10 +128,21 @@ class Game {
         }
     }
 
+    public speedUpOffline() {
+        if (this.offline && this.offline.ticks > 500) {
+            this.offline.ticks = Math.max(Math.ceil(this.offline.ticks / 2), 500);
+        }
+    }
+
+    public skipOffline() {
+        if (this.offline) {
+            this.offline.ticks = Math.min(this.offline.ticks, 10);
+        }
+    }
+
     private calculateOfflineProgress(time: number, catchUp: boolean = false): Promise<void> {
         Logger.log("Game", `Calculating progress for ${Utils.getTimeString(time)} of offline time...`);
-        const totalTicks = Math.floor(time / TICK_LENGTH);
-        let ticksDone = 0;
+        this.offline = { time, ticks: Math.floor(time / TICK_LENGTH) };
         this.catchingUp = true;
 
         if (!catchUp) {
@@ -143,20 +155,28 @@ class Game {
         return new Promise((resolve, reject) => {
             const processChunk = () => {
                 try {
+                    if (!this.offline) {
+                        resolve();
+                        return;
+                    }
+
                     const chunkStart = performance.now();
 
-                    while (ticksDone < totalTicks) {
-                        this.tick(TICK_LENGTH);
-                        ticksDone++;
+                    while (this.offline.ticks > 0) {
+                        const tickLength = this.offline.time / this.offline.ticks;
+                        this.tick(tickLength);
+                        this.offline.time -= tickLength;
+                        this.offline.ticks--;
                         if (performance.now() - chunkStart >= 16) break;
                     }
 
-                    if (ticksDone < totalTicks) {
-                        OfflineProgressUI.setProgress((ticksDone / totalTicks) * 100);
+                    if (this.offline.ticks > 0) {
+                        OfflineProgressUI.setProgress((1 - this.offline.time / time) * 100, this.offline.ticks);
                         setTimeout(processChunk, 0);
                     } else {
                         this.catchingUp = false;
                         const results: OfflineResults = useCurrencyHandler().diff(snapshot);
+                        this.offline = undefined;
 
                         if (!catchUp) {
                             if (time > 60 * 1000) {

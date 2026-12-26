@@ -193,7 +193,8 @@ export class SaveHandler {
 
     public reset(useMock: boolean = false): SaveFile {
         Logger.log("SaveHandler", "Initializing new save file...");
-        const save = useMock ? structuredClone(mock) as unknown as SaveFile : getDefaultSave();
+        const save = this.mergeSaves(useMock ? structuredClone(mock) as unknown as Partial<SaveFile> : {});
+
         this.save = {
             ...save,
             startTime: Date.now(),
@@ -201,7 +202,7 @@ export class SaveHandler {
             version: SAVE_FILE_VERSION,
             timestamp: Date.now(),
         }
-        SaveHandler.parseDecimals(this.save);
+
         this.saveData(true);
         return this.save;
     }
