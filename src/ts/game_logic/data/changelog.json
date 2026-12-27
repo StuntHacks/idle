@@ -45,7 +45,8 @@
         "changes": [
             "Implemented force tree logic",
             "Added open graph data",
-            "Implemented speed-up & skip buttons for offline progress"
+            "Implemented speed-up & skip buttons for offline progress",
+            "Some mobile optimizations"
         ]
     }
 ]
