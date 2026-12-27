@@ -20,6 +20,7 @@ export class UI {
     private static saveIndicator: HTMLElement;
     public static shiftDown: boolean = false;
     public static mouseDown: boolean = false;
+    private static touchDown: boolean = false;
     public static mouseX: number = 0;
     public static mouseY: number = 0;
     private static lastStageTab: string = "quantum";
@@ -81,6 +82,7 @@ export class UI {
         if (!UI.callbacks[input]) {
             UI.callbacks[input] = [];
         }
+
         UI.callbacks[input].push(callback);
     }
 
@@ -203,6 +205,8 @@ export class UI {
     }
 
     private static updateMouseState(e: MouseEvent) {
+        if (UI.touchDown) return;
+
         const buttons = e.buttons !== undefined ? e.buttons : e.which;
         const old = UI.mouseDown;
         UI.mouseDown = Boolean(buttons & 1);
@@ -217,17 +221,13 @@ export class UI {
     }
 
     private static updateTouchState(e: TouchEvent) {
+        const touch = e.touches[0];
         const old = UI.mouseDown;
+        UI.touchDown = UI.mouseDown = touch !== undefined;
 
-        if (e.type === "touchend" || e.type === "touchcancel") {
-            UI.mouseDown = false;
-        } else {
-            const touch = e.touches[0];
-            if (touch) {
-                UI.mouseDown = true;
-                UI.mouseX = touch.clientX;
-                UI.mouseY = touch.clientY;
-            }
+        if (touch) {
+            UI.mouseX = touch.clientX;
+            UI.mouseY = touch.clientY;
         }
 
         if (UI.mouseDown !== old) {
