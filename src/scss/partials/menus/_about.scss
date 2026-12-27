@@ -67,6 +67,11 @@
       z-index: 1;
       text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
       font-family: var(--font-special);
+
+      @media screen and (max-width: 499px) {
+        font-size: 3rem;
+        padding-top: 0.5rem;
+      }
     }
 
     h2 {
@@ -80,6 +85,8 @@
       margin: 0;
       background: transparent;
       color: #777;
+      padding: 0 1rem;
+      text-align: center;
     }
 
     .thx-headline {
