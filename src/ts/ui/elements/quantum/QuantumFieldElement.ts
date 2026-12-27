@@ -114,7 +114,7 @@ export class QuantumFieldElement extends HTMLElement {
                 }
             });
 
-            // this.surface.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+            this.surface.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
             this.addEventListener("pointerdown", this.handlePress);
             RenderLoop.subscribe(this.handleMouseDown);
         }
