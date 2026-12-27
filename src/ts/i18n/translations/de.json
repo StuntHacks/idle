@@ -12,9 +12,6 @@
     "upgradesCompleted": "Alle jetztigen Upgrades abgeschlossen",
     "next": "Weiter",
     "gotIt": "Verstanden",
-    "offlineProgressCalc": "Offline Fortschritt wird berechnet...",
-    "offlineProgress": "Offline Ergebnisse:",
-    "letMeIn": "Lass' mich rein",
     "unlocks": {
       "quantum": {
         "forces": "$0 gesamten Quarks"
@@ -25,6 +22,15 @@
     "importSave": "Spielstand importieren",
     "copy": "In die Zwischenablage kopieren",
     "copied": "Kopiert!"
+  },
+  "offline": {
+    "calculating": "Offline Fortschritt wird berechnet...",
+    "results": "Offline Ergebnisse:",
+    "letMeIn": "Lass' mich rein",
+    "speedUp": "Beschleunigen",
+    "skip": "Überspringen",
+    "ticksLeft": "$0 Ticks übrig",
+    "catchUp": "Zeit wird aufgeholt..."
   },
   "about": {
     "madeBy": "von stunthacks",

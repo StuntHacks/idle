@@ -79,13 +79,14 @@
         .title-section,
         .accept-button,
         .speedup-buttons {
-            pointer-events:  none;
+            pointer-events: none;
         }
 
         .title-section,
         .accept-button,
         .speedup-buttons,
-        #offline-results {
+        #offline-results,
+        .progress-bar {
             opacity: 0;
         }
 
@@ -336,5 +337,45 @@
                 }
             }
         }
+    }
+}
+
+#offline-catchup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    z-index: 100000;
+    background: #000C;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    transition: opacity 150ms ease;
+
+    &.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .progress-bar {
+        width: 80%;
+        max-width: 350px;
+
+        &::before {
+            font-family: var(--font-mono);
+        }
+    }
+
+    .speedup-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    h1 {
+        font-weight: normal;
+        margin: 0;
     }
 }

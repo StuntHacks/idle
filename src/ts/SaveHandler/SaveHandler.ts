@@ -17,9 +17,18 @@ export class SaveHandler {
     private save!: SaveFile;
     private flagCallbacks: { [key: string]: FlagCallback[] } = {};
     private reloading: boolean = false;
+    private disabled: boolean = false;
 
     constructor() {
         this.loadData();
+    }
+
+    public disableSaving() {
+        this.disabled = true;
+    }
+
+    public enableSaving() {
+        this.disabled = false;
     }
 
     private mergeSaves(loaded: Partial<SaveFile>): SaveFile {
@@ -131,7 +140,7 @@ export class SaveHandler {
     }
 
     public saveData(fresh: boolean = false, timestamp: number = Date.now()): void {
-        if (this.reloading) return;
+        if (this.reloading || this.disabled) return;
 
         if (!fresh) {
             this.saveCurrencies();
