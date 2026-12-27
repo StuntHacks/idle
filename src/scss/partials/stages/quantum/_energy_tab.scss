@@ -7,6 +7,11 @@
         gap: 50px;
         padding-bottom: 50px;
 
+        @include below("tablet") {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
         .info {
             cursor: pointer;
             color: #999;
@@ -24,8 +29,11 @@
             overflow: hidden;
             position: sticky;
             top: 0;
-            min-width: 370px;
             margin-bottom: 26px;
+
+            @include from("desktop") { 
+                min-width: 370px;
+            }
 
             .energy-amount {
                 display: flex;
@@ -350,7 +358,7 @@
             }
         }
 
-        @media screen and (max-width: 999px) {
+        @include below("desktop") {
             flex-direction: column;
 
             .counter {
