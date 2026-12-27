@@ -12,12 +12,6 @@
     "upgradesCompleted": "All current upgrades completed",
     "next": "Next",
     "gotIt": "Got it",
-    "offlineProgressCalc": "Calculating offline progress...",
-    "offlineProgress": "Offline results:",
-    "letMeIn": "Let me in",
-    "speedUpOffline": "Speed up",
-    "skipOffline": "Skip",
-    "ticksLeft": "$0 ticks left",
     "ok": "Ok",
     "unlocks": {
       "quantum": {
@@ -42,6 +36,15 @@
     "max": "Max",
     "maxed": "Maxed",
     "buyMax": "Buy Max"
+  },
+  "offline": {
+    "calculating": "Calculating offline progress...",
+    "results": "Offline results:",
+    "letMeIn": "Let me in",
+    "speedUp": "Speed up",
+    "skip": "Skip",
+    "ticksLeft": "$0 ticks left",
+    "catchUp": "Catching up..."
   },
   "notifications": {
     "quantum": {

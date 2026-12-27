@@ -99,12 +99,16 @@ class Game {
 
         if (elapsed > 5000) {
             this.delta = 0;
+            OfflineProgressUI.startCatchUp();
+
             this.calculateOfflineProgress(elapsed, true).then(() => {
                 this.lastTimestamp = undefined;
+                OfflineProgressUI.endCatchUp();
             }).catch((e) => {
                 this.stop();
                 handleError(e);
             });
+
             return;
         }
 
@@ -144,6 +148,7 @@ class Game {
         Logger.log("Game", `Calculating progress for ${Utils.getTimeString(time)} of offline time...`);
         this.offline = { time, ticks: Math.floor(time / TICK_LENGTH) };
         this.catchingUp = true;
+        useSaveHandler().disableSaving();
 
         if (!catchUp) {
             OfflineProgressUI.prepare();
@@ -171,10 +176,11 @@ class Game {
                     }
 
                     if (this.offline.ticks > 0) {
-                        OfflineProgressUI.setProgress((1 - this.offline.time / time) * 100, this.offline.ticks);
+                        OfflineProgressUI.setProgress((1 - this.offline.time / time) * 100, this.offline.ticks, catchUp);
                         setTimeout(processChunk, 0);
                     } else {
                         this.catchingUp = false;
+                        useSaveHandler().enableSaving();
                         const results: OfflineResults = useCurrencyHandler().diff(snapshot);
                         this.offline = undefined;
 

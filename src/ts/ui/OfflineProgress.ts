@@ -11,21 +11,45 @@ import { useTranslation, useTranslator } from "i18n/i18n";
 export class OfflineProgressUI {
     private static progressBarContainer: HTMLElement;
     private static progressBar: HTMLElement;
+    private static catchupBarContainer: HTMLElement;
+    private static catchupBar: HTMLElement;
     private static speedupButton: HTMLElement;
     private static skipButton: HTMLElement;
+    private static catchupContainer: HTMLElement;
+    private static catchupSpeedupButton: HTMLElement;
+    private static catchupSkipButton: HTMLElement;
 
     public static prepare() {
         requireElement("offline-progress").classList.add("calculating");
     }
 
+    public static startCatchUp() {
+        OfflineProgressUI.catchupContainer.classList.remove("hidden");
+        OfflineProgressUI.catchupSpeedupButton.classList.remove("disabled");
+    }
+
+    public static endCatchUp() {
+        OfflineProgressUI.catchupContainer.classList.add("hidden");
+    }
+
     public static initialize() {
+        requireElement("offline-progress-accept").addEventListener("click", () => OfflineProgressUI.dismiss());
+
         OfflineProgressUI.progressBar = requireElement("offline-progress-bar");
         OfflineProgressUI.progressBarContainer = OfflineProgressUI.progressBar.parentElement!;
-        requireElement("offline-progress-accept").addEventListener("click", () => OfflineProgressUI.dismiss());
+        OfflineProgressUI.catchupBar = requireElement("offline-catchup-bar");
+        OfflineProgressUI.catchupBarContainer = OfflineProgressUI.catchupBar.parentElement!;
+
         OfflineProgressUI.speedupButton = requireElement("offline-progress-speedup");
         OfflineProgressUI.speedupButton.addEventListener("click", () => useGame().speedUpOffline());
         OfflineProgressUI.skipButton = requireElement("offline-progress-skip");
         OfflineProgressUI.skipButton.addEventListener("click", () => useGame().skipOffline());
+
+        OfflineProgressUI.catchupContainer = requireElement("offline-catchup");
+        OfflineProgressUI.catchupSpeedupButton = requireElement("offline-catchup-speedup");
+        OfflineProgressUI.catchupSpeedupButton.addEventListener("click", () => useGame().speedUpOffline());
+        OfflineProgressUI.catchupSkipButton = requireElement("offline-catchup-skip");
+        OfflineProgressUI.catchupSkipButton.addEventListener("click", () => useGame().skipOffline());
     }
 
     public static dismiss() {
@@ -33,15 +57,19 @@ export class OfflineProgressUI {
         requireElement("offline-progress").classList.add("dismissed");
     }
 
-    public static setProgress(percentage: number, ticks: number) {
-        OfflineProgressUI.progressBar.style.width = `${Math.min(Math.max(percentage, 0), 100)}%`;
-        OfflineProgressUI.progressBarContainer.dataset.label = useTranslator().interpolate(
-            useTranslation("misc.ticksLeft"),
+    public static setProgress(percentage: number, ticks: number, catchingUp: boolean = false) {
+        const bar = catchingUp ? OfflineProgressUI.catchupBar : OfflineProgressUI.progressBar;
+        const barContainer = catchingUp ? OfflineProgressUI.catchupBarContainer : OfflineProgressUI.progressBarContainer;
+        const speedUp = catchingUp ? OfflineProgressUI.catchupSpeedupButton : OfflineProgressUI.speedupButton;
+
+        bar.style.width = `${Math.min(Math.max(percentage, 0), 100)}%`;
+        barContainer.dataset.label = useTranslator().interpolate(
+            useTranslation("offline.ticksLeft"),
             [(ticks).toLocaleString(useSettings().general.settings.language?.value ?? "en")]
         );
 
         if (ticks <= 500) {
-            OfflineProgressUI.speedupButton.classList.add("disabled");
+            speedUp.classList.add("disabled");
         }
     }
 
@@ -57,7 +85,7 @@ export class OfflineProgressUI {
             screen.classList.remove("calculating");
             screen.classList.add("displaying");
             const title = requireElement<TranslatedElement>("offline-progress-title");
-            title.refresh("misc.offlineProgress");
+            title.refresh("offline.results");
 
             const results = requireElement("offline-results");
             results.classList.remove("hidden");
