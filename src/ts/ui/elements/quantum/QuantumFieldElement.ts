@@ -107,20 +107,14 @@ export class QuantumFieldElement extends HTMLElement {
                     }
                 }
             });
+
             this.surface.addEventListener("mouseleave", () => {
                 for (let wave of this.waves) {
                     wave.setHovered(false);
                 }
             });
-            this.surface.addEventListener("touchcancel", (e: TouchEvent) => {
-                e.preventDefault();
-                const touch = e.changedTouches[0];
-                if (touch) {
-                    UI.mouseDown = true;
-                    UI.mouseX = touch.clientX;
-                    UI.mouseY = touch.clientY;
-                }
-            }, { passive: false });
+
+            // this.surface.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
             this.addEventListener("pointerdown", this.handlePress);
             RenderLoop.subscribe(this.handleMouseDown);
         }

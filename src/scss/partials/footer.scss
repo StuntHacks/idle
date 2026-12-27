@@ -184,6 +184,8 @@ footer.main-footer {
         z-index: 1;
         padding: 0 10px;
         align-items: center;
+        overflow-x: auto;
+        overflow-y: hidden;
 
         &.reverse {
             flex-direction: row;
@@ -229,10 +231,13 @@ footer.main-footer {
         #version-number {
             opacity: 0.5;
             font-size: 0.8rem;
-            flex-grow: 1;
             margin-left: 10px;
             cursor: pointer;
             user-select: none;
+        }
+
+        .spacer {
+            flex-grow: 1;
         }
 
         .bottom-button {
