@@ -69,7 +69,9 @@ fluctuator-block {
     }
 
     &:last-of-type {
-        border-radius: 0 0 20px 20px;
+        @include from("tablet") {
+            border-radius: 0 0 20px 20px;
+        }
     }
 
     &.quark {

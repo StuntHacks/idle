@@ -18,6 +18,10 @@ particle-converter {
     min-width: 450px;
     max-height: 160px;
 
+    @include below("tablet") {
+        border-radius: 0;
+    }
+
     &::after,
     &::before {
         position: absolute;

@@ -35,6 +35,11 @@
                 min-width: 370px;
             }
 
+            @include below("tablet") {
+                border-radius: 0;
+                margin-bottom: 0;
+            }
+
             .energy-amount {
                 display: flex;
                 flex-direction: column;
@@ -152,6 +157,11 @@
                     display: flex;
                     align-items: center;
                     margin-left: 30px;
+                    flex-wrap: wrap;
+
+                    .controls {
+                        display: flex;
+                    }
 
                     label {
                         margin-right: 30px;
@@ -159,14 +169,33 @@
                         display: flex;
                         cursor: pointer;
                     }
+
+                    .button,
+                    label {
+                        flex-shrink: 0;
+                    }
+
+                    label {
+                        margin-left: 1rem;
+                    }
                 }
             }
 
             .energy-upgrades {
+                > .title .section-title {
+                    flex-grow: 1;
+                    width: min-content;
+                    margin-right: 1rem;
+                }
+
                 .section {
                     padding: 0 5px;
                     height: 160px;
                     position: relative;
+
+                    @include below("tablet") {
+                        border-radius: 0;
+                    }
 
                     .completed-label {
                         position: absolute;
@@ -200,8 +229,6 @@
                 }
 
                 #quantum-energy-buy-max {
-                    margin-left: 10px;
-                    margin-right: auto;
                     flex-grow: 0;
                     background-color: rgba(255, 255, 255, 0.1);
                     font-size: 0.85rem;
@@ -246,68 +273,81 @@
                 flex-direction: column;
 
                 .info {
-                    margin-left: 5px;
                     transform: translateY(1px);
                     transition: opacity 150ms;
                     opacity: 0;
                     pointer-events: none;
-                    margin-right: 0.5rem;
                 }
 
                 .main-title {
+                    margin: 0 0.5rem 5px 0;
+
+                    .section-title {
+                        display: inline;
+                        padding-right: 30px;
+                    }
+
+                    .info {
+                        display: inline-block;
+                        width: 24px;
+                        margin: 0 0 0 -24px;
+                        vertical-align: middle;
+                    }
+                }
+
+                .controls {
+                    flex-grow: 1;
+                    flex-wrap: wrap;
+                    align-items: center;
+                }
+
+                #quark-conversion-input {
                     display: flex;
                     align-items: center;
-                    flex-wrap: wrap;
-                    flex-grow: 0;
+                    margin-right: 0.5rem;
+                    opacity: 0;
+                    pointer-events: none;
+                    transition: opacity 150ms;
 
-                    #quark-conversion-input {
+                    .input-section {
                         display: flex;
                         align-items: center;
-                        margin-right: 0.5rem;
-                        opacity: 0;
-                        pointer-events: none;
-                        transition: opacity 150ms;
+                    }
 
-                        .input-section {
-                            display: flex;
-                            align-items: center;
-                        }
+                    .input {
+                        border-radius: 6px;
+                        background-color: hsla(0, 0%, 100%, .05);
+                        width: 60px;
+                        font-size: 1.3rem;
+                        text-align: center;
+                        border: none;
+                        position: relative;
+                        height: 2.5rem;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
 
-                        .input {
-                            border-radius: 6px;
-                            background-color: hsla(0, 0%, 100%, .05);
-                            width: 60px;
-                            font-size: 1.3rem;
-                            text-align: center;
-                            border: none;
-                            position: relative;
-                            height: 2.5rem;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-
-                            span {
-                                font-weight: bold;
-                            }
-                        }
-
-                        .energy-cost {
-                            @include energy-text;
+                        span {
                             font-weight: bold;
-                            margin-left: 0.5rem;
                         }
+                    }
 
-                        i {
-                            cursor: pointer;
-                            background-color: hsla(0, 0%, 100%, .05);
-                            border-radius: 100%;
-                            margin: 0 5px;
-                            text-align: center;
-                            transition: background-color 150ms;
+                    .energy-cost {
+                        @include energy-text;
+                        font-weight: bold;
+                        margin-left: 0.5rem;
+                    }
 
-                            &:hover {
-                                background-color: hsla(0, 0%, 100%, .1);
-                            }
+                    i {
+                        cursor: pointer;
+                        background-color: hsla(0, 0%, 100%, .05);
+                        border-radius: 100%;
+                        margin: 0 5px;
+                        text-align: center;
+                        transition: background-color 150ms;
+
+                        &:hover {
+                            background-color: hsla(0, 0%, 100%, .1);
                         }
                     }
                 }
@@ -338,8 +378,7 @@
                     }
 
                     #active-converters {
-                        flex-grow: 1;
-                        text-align: right;
+                        margin-left: auto;
                         margin-right: 30px;
                         transition: opacity 150ms;
                         opacity: 0;
@@ -354,6 +393,10 @@
                     display: flex;
                     flex-wrap: wrap;
                     gap: 1rem;
+
+                    @include below("tablet") {
+                        gap: 0.5rem;
+                    }
                 }
             }
         }
