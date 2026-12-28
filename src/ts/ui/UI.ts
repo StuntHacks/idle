@@ -59,6 +59,9 @@ export class UI {
                     return;
                 }
 
+                const max = element.scrollWidth - element.clientWidth;
+                if (max <= 1) return;
+
                 event.preventDefault();
                 element.scrollLeft += event.deltaY * 0.75;
             }, { passive: false });
