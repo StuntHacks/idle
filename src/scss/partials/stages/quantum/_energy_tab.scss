@@ -353,15 +353,8 @@
                 }
 
                 &:has(particle-converter:not([locked])) {
-                    .info {
-                        opacity: 1;
-                        pointer-events: inherit;
-                    }
-
-                    #active-converters {
-                        opacity: 1;
-                    }
-
+                    .info,
+                    #active-converters,
                     #quark-conversion-input {
                         opacity: 1;
                         pointer-events: inherit;
@@ -382,7 +375,15 @@
                         margin-right: 30px;
                         transition: opacity 150ms;
                         opacity: 0;
+                        pointer-events: none;
                         white-space: nowrap;
+                        align-items: flex-end;
+                        display: flex;
+                        flex-direction: column;
+
+                        label {
+                            margin: 0;
+                        }
                     }
                 }
 

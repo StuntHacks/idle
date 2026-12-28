@@ -81,10 +81,12 @@ export class QuantumStage implements Stage {
         this.conversionInput = useSave((s) => s.stages.quantum.conversionInput);
         this.inputElement = requireChild(document, "#quark-conversion-input .input > span");
         this.costElement = requireChild(document, "#quark-conversion-input .energy-cost > span");
+
         requireElement("conversion-decrease").addEventListener("click", () => {
             this.conversionInput = this.conversionInput.divide(10).clampMin(1);
             this.updateConversionInput();
         });
+
         requireElement("conversion-increase").addEventListener("click", () => {
             this.conversionInput = this.conversionInput.multiply(10).clampMax(useStat("max_conversion_input").total ?? 1e9);
             this.updateConversionInput();
@@ -102,14 +104,18 @@ export class QuantumStage implements Stage {
         for (let i = 0; i < 6; i++) {
             const saved = useSave((s) => s.stages.quantum.fields[i]?.selected);
             const fallback = Object.keys(FIELD_DATA)[i];
+
             if (saved && !FIELD_DATA[saved]) {
                 Logger.warning("QuantumStage", `Unknown field ${saved} saved in slot ${i}. Using ${fallback} instead`);
             }
+
             const key = saved && FIELD_DATA[saved] ? saved : fallback;
             this.fields.push(
                 new QuantumField(FIELD_DATA[key], i, key)
             );
+
             const element = document.querySelector<FluctuatorElement>(`fluctuator-block:nth-of-type(${i + 1})`);
+
             if (element) {
                 this.fluctuators.push(new QuantumFluctuator(i, element, this.fields[i]));
             }
