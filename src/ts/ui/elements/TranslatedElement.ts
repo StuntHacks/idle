@@ -17,7 +17,9 @@ export class TranslatedElement extends HTMLElement {
         if (!this.textId || textId) {
             this.textId = (textId ?? this.textContent ?? "");
         }
+
         const interpolations: Interpolation[] = JSON.parse(this.getAttribute("interpolate") || "[]");
+
         const translated = useTranslator().interpolate(
             useTranslation(this.textId ?? ""),
             interpolations.map((value) => (typeof value === "string" ? value : (

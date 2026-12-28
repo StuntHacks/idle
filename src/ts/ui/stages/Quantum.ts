@@ -3,7 +3,7 @@ import { EnergyUI } from "./quantum/Energy";
 import { FieldsTabUI } from "./quantum/FieldsTab";
 import { FooterUI } from "../Footer";
 import { useTranslation } from "i18n/i18n";
-import { requireElement } from "utils/dom";
+import { requireChild, requireElement } from "utils/dom";
 import { useFlag, useSaveHandler } from "SaveHandler/SaveHandler";
 
 export class QuantumUI {
@@ -29,7 +29,7 @@ export class QuantumUI {
     }
 
     public static updateActiveConverters(num: number) {
-        const container = requireElement("active-converters");
+        const container = requireChild(requireElement("active-converters"), "translated-string");
         container.textContent = `${useTranslation("stages.quantum.energy.conversion.active")} ${num}/${useStat("max_converters").total.toNumber()}`;
     }
 }

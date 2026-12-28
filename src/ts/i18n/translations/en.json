@@ -279,6 +279,7 @@
           "disable": "Click to turn off",
           "locked": "Locked",
           "active": "Active:",
+          "autoRepeat": "Auto repeat",
           "upgrades": {}
         }
       },

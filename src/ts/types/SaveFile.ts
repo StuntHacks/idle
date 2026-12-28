@@ -21,6 +21,7 @@ export interface SaveFile {
             hideCompletedUpgrades: {
                 energy: boolean;
             },
+            autoRepeatConverters: boolean;
             unlocks: QuantumStageUnlocks,
             converters: {
                 enabled: boolean;

@@ -17,6 +17,7 @@ export const getDefaultSave = (): Omit<SaveFile, "version" | "startTime" | "runT
             hideCompletedUpgrades: {
                 energy: true,
             },
+            autoRepeatConverters: false,
             unlocks: {
                 forces: false,
                 hadrons: false,

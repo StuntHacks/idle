@@ -83,6 +83,7 @@ export class ParticleConverter {
 
         if (!this.enabled) return;
 
+        const repeat = useSave((s) => s.stages.quantum.autoRepeatConverters);
         const interval = this.getInterval();
         const quarks = useQuarkPool();
         const energy = useInferredCurrency<Energy>("energy");
@@ -92,7 +93,9 @@ export class ParticleConverter {
 
         const start = (): boolean => {
             const energyCost = this.getEnergyCost();
+
             if (!quarks.canAfford(quarkCost) || !energy.canSpend(energyCost)) return false;
+
             quarks.spend(quarkCost);
             energy.spend(energyCost);
             this.committed = input;
@@ -111,9 +114,10 @@ export class ParticleConverter {
                 this.acc -= interval;
                 amount = amount.plus(this.committed.multiply(useStat("converter_yield").total));
 
-                if (!start()) {
+                if (!repeat || !start()) {
                     this.running = false;
                     this.acc = 0;
+                    this.committed = new Decimal(0);
                     break;
                 }
             }
@@ -123,6 +127,8 @@ export class ParticleConverter {
 
         if (amount.gt(0)) {
             useStatHandler().feed(this.target, amount);
+
+            if (!repeat) this.callback(this.index);
         }
 
         useSave((s) => {
@@ -165,6 +171,7 @@ export class ParticleConverter {
         const format = (value: Decimal) => Numbers.getFormatted(
             this.target === "conversion_speed" ? new Decimal(1).div(value) : value, 2
         );
+
         if (this.getInterval() < 250) {
             this.element.setEffectText(
                 `${this.title}<br />` +
@@ -192,7 +199,9 @@ export class ParticleConverter {
         this.element.setToggleCallback(() => this.callback(this.index));
         this.color = this.element.className;
         const config = constants.quantum.converters[this.color as keyof typeof constants.quantum.converters];
+
         if (!config) throw new Error(`Missing constants for ${this.color} converter`);
+
         this.baseInterval = config.interval;
         this.required = new Decimal(config.required);
         this.target = requireAttribute(this.element, "target");
@@ -210,6 +219,7 @@ export class ParticleConverter {
             !saved.locked ||
             this.checkUnlock()
         );
+
         this.toggleLock(!unlocked);
         this.running = (this.acc > 0) && !this.locked;
         if (this.running) this.committed = saved.committed;

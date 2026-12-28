@@ -23,6 +23,14 @@ export class EnergyUI {
             });
         });
 
+        const autoRepeatCheckbox = requireElement<HTMLInputElement>("quantum-conversion-auto-repeat");
+        autoRepeatCheckbox.checked = useSave((s) => s.stages.quantum.autoRepeatConverters);
+        autoRepeatCheckbox.addEventListener("change", (e) => {
+            useSave((s) => {
+                s.stages.quantum.autoRepeatConverters = (e.target as HTMLInputElement).checked;
+            });
+        });
+
         requireElement<HTMLButtonElement>("quantum-energy-buy-max").addEventListener("click", () => {
             for (let upgradeElement of this.upgradeElements) {
                 upgradeElement.buy(-1);
