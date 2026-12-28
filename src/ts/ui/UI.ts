@@ -14,6 +14,7 @@ import { ImportPopover } from "./popovers/ImportPopover";
 import { CustomElements } from "./CustomElements";
 import { requireChild, requireElement } from "utils/dom";
 import { AboutUI } from "./About";
+import { FooterUI } from "./Footer";
 import { useGame } from "game_logic/Game";
 
 export class UI {
@@ -73,6 +74,7 @@ export class UI {
         });
 
         OfflineProgressUI.initialize();
+        FooterUI.initialize();
         QuantumUI.initialize();
         SettingsUI.initialize();
         AboutUI.initialize();

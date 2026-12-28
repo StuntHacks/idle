@@ -1,6 +1,7 @@
 import { useStat } from "game_logic/StatHandler";
 import { EnergyUI } from "./quantum/Energy";
 import { FieldsTabUI } from "./quantum/FieldsTab";
+import { FooterUI } from "../Footer";
 import { useTranslation } from "i18n/i18n";
 import { requireElement } from "utils/dom";
 import { useFlag, useSaveHandler } from "SaveHandler/SaveHandler";
@@ -17,6 +18,7 @@ export class QuantumUI {
         useSaveHandler().registerFlagCallback("quantum.gluons_unlocked", (_, value) => {
             if (value) {
                 QuantumUI.unlockGluons();
+                FooterUI.highlight("bosons");
             }
         })
     }

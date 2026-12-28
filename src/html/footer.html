@@ -1,8 +1,15 @@
 <footer class="main-footer">
-    <div class="currencies">
-        <div class="main fermions">
+    <div class="currencies" id="footer-currencies" data-group="fermions">
+        <button class="group-toggle fermions">
+            <translated-string>ui.footer.fermions</translated-string>
+        </button>
+        <div class="main fermions js-sidescroll">
             <div class="currency-section generation first">
-                <translated-string class="currency-section-title">ui.footer.generations.first</translated-string>
+                <span class="currency-section-title generation-title">
+                    <translated-string class="name">ui.footer.generations.name</translated-string>
+                    <translated-string class="name-short">ui.footer.generations.nameShort</translated-string>
+                    I
+                </span>
                 <currency-display design="electron" name="leptons-electron" field-id="lepton">
                     <tool-tip center class="footer-currency">
                         <translated-string class="title">ui.footer.leptons.electron.name</translated-string>
@@ -46,7 +53,11 @@
                 <translated-string class="currency-section-title group-title">ui.footer.fermions</translated-string>
             </div>
             <div class="currency-section generation second hidden">
-                <translated-string class="currency-section-title">ui.footer.generations.second</translated-string>
+                <span class="currency-section-title generation-title">
+                    <translated-string class="name">ui.footer.generations.name</translated-string>
+                    <translated-string class="name-short">ui.footer.generations.nameShort</translated-string>
+                    II
+                </span>
                 <currency-display design="muon" name="leptons-muon" field-id="lepton">
                     <tool-tip center class="footer-currency">
                         <translated-string class="title">ui.footer.leptons.muon.name</translated-string>
@@ -89,7 +100,11 @@
                 </currency-display>
             </div>
             <div class="currency-section generation third hidden">
-                <translated-string class="currency-section-title">ui.footer.generations.third</translated-string>
+                <span class="currency-section-title generation-title">
+                    <translated-string class="name">ui.footer.generations.name</translated-string>
+                    <translated-string class="name-short">ui.footer.generations.nameShort</translated-string>
+                    III
+                </span>
                 <currency-display design="tau" name="leptons-tau" field-id="lepton">
                     <tool-tip center class="footer-currency">
                         <translated-string class="title">ui.footer.leptons.tau.name</translated-string>
@@ -132,7 +147,7 @@
                 </currency-display>
             </div>
         </div>
-        <div class="secondary bosons hidden" id="footer-bosons">
+        <div class="secondary bosons js-sidescroll hidden" id="footer-bosons">
             <div class="currency-section">
                 <translated-string class="currency-section-title group-title">ui.footer.bosons.name</translated-string>
                 <currency-display class="hidden" id="footer-gluons" design="gluon" name="bosons-gluon" field-id="gluon">
@@ -177,6 +192,9 @@
                 </currency-display>
             </div>
         </div>
+        <button class="group-toggle bosons">
+            <translated-string>ui.footer.bosons.name</translated-string>
+        </button>
     </div>
     <div class="bottom-bar" id="bottom-bar">
         <span class="bottom-button" id="about-button">
