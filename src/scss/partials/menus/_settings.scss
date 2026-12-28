@@ -37,7 +37,7 @@
                 border-radius: 20px;
 
                 &[desktop] {
-                    @media screen and (max-width: 963px) {
+                    @include below("desktop") {
                         display: none;
                     }
                 }
@@ -59,26 +59,26 @@
                     cursor: pointer;
                     width: fit-content;
 
-                    &.desktop { // 964px and above
-                        @media screen and (max-width: 963px) {
+                    &.desktop {
+                        @include below("desktop") {
                             display: none;
                         }
                     }
 
-                    &.tablet-up { // 535px and above
-                        @media screen and (max-width: 534px) {
+                    &.tablet-up {
+                        @include below("tablet") {
                             display: none;
                         }
                     }
 
-                    &.tablet-down { // 963px and below
-                        @media screen and (min-width: 964px) {
+                    &.tablet-down {
+                        @include from("desktop") {
                             display: none;
                         }
                     }
 
-                    &.mobile { // 534px and below
-                        @media screen and (min-width: 535px) {
+                    &.mobile {
+                        @include from("tablet") {
                             display: none;
                         }
                     }

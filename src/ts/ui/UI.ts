@@ -14,6 +14,7 @@ import { ImportPopover } from "./popovers/ImportPopover";
 import { CustomElements } from "./CustomElements";
 import { requireChild, requireElement } from "utils/dom";
 import { AboutUI } from "./About";
+import { FooterUI } from "./Footer";
 import { useGame } from "game_logic/Game";
 
 export class UI {
@@ -59,6 +60,9 @@ export class UI {
                     return;
                 }
 
+                const max = element.scrollWidth - element.clientWidth;
+                if (max <= 1) return;
+
                 event.preventDefault();
                 element.scrollLeft += event.deltaY * 0.75;
             }, { passive: false });
@@ -70,12 +74,18 @@ export class UI {
         });
 
         OfflineProgressUI.initialize();
+        FooterUI.initialize();
         QuantumUI.initialize();
         SettingsUI.initialize();
         AboutUI.initialize();
         initPopoverManager();
         this.initializeBottomBar();
         this.updateDarkMode();
+    }
+
+    public static enableTransitions() {
+        void document.body.offsetWidth; // force style re-compute
+        document.body.classList.remove("no-transitions");
     }
 
     public static registerCallback(input: string, callback: (state: boolean) => void) {

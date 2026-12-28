@@ -1,3 +1,38 @@
+$section-resize: 550ms;
+$display-resize: 250ms;
+$fade: 250ms;
+$display-outline: 3px;
+$full-layout-width: 1270px;
+$group-resize: 300ms;
+$group-fade: 150ms;
+$group-toggle-width: 24px;
+$group-toggle-width-active: 16px;
+$group-min-width: 320px;
+
+@property --section-visibility {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --group-visibility {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --row-visibility {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+@property --display-visibility {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+
 footer.main-footer {
     display: flex;
     flex-direction: column;
@@ -11,9 +46,214 @@ footer.main-footer {
 
     .currencies {
         display: flex;
+        --display-gap: 0px;
+
+        @media (width < $full-layout-width) {
+            --display-gap: clamp(6px, 6px + (100vw - 964px) * 0.045, 20px);
+        }
+
+        @include below("desktop") {
+            --display-gap: clamp(8px, 8px + (100vw - 535px) * 0.05, 20px);
+        }
+
+        @include below("tablet") {
+            --display-gap: clamp(2px, 2px + (100vw - 360px) * 0.2, 8px);
+        }
+
+        .group-toggle {
+            display: none;
+            padding: 0;
+            border: none;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+
+            @include below("desktop") {
+                display: flex;
+                align-items: center;
+            }
+
+            &::before,
+            &::after {
+                width: 5px;
+                height: 5px;
+                flex-shrink: 0;
+                border: solid currentColor;
+                border-width: 2px 2px 0 0;
+            }
+
+            translated-string {
+                flex-shrink: 0;
+                width: $group-toggle-width-active;
+                line-height: $group-toggle-width-active;
+                writing-mode: vertical-rl;
+                transform: rotate(180deg);
+            }
+
+            &.fermions {
+                background-color: $color-gray-light2;
+                color: $color-gray3;
+
+                &::after {
+                    content: "";
+                    margin-left: -2px;
+                    transform: rotate(45deg);
+                }
+            }
+
+            &.bosons {
+                background-color: $color-gray-dark4;
+                color: $color-gray;
+                justify-content: flex-end;
+
+                &::before {
+                    content: "";
+                    margin-right: -2px;
+                    transform: rotate(-135deg);
+                }
+            }
+
+            &.pulse {
+                animation: group-toggle-pulse 1.5s ease-in-out infinite;
+
+                @keyframes group-toggle-pulse {
+                    50% {
+                        background-color: $color-gray2;
+                        color: $color-white;
+                    }
+                }
+            }
+        }
+
+        .currency-section {
+            display: flex;
+            justify-content: safe center;
+            position: relative;
+            --row-visibility: 1;
+            transition:
+                height $section-resize ease,
+                padding $section-resize ease,
+                --row-visibility $fade linear $section-resize;
+
+            &.hidden {
+                height: 0;
+                --row-visibility: 0;
+                transition:
+                    height $section-resize ease $fade,
+                    padding $section-resize ease $fade,
+                    --row-visibility $fade linear;
+                pointer-events: none;
+            }
+
+            &::before,
+            &::after {
+                content: "";
+                flex: 1 1 0;
+                padding-left: calc(var(--display-gap) / 2);
+            }
+
+            &:has(> .currency-section-title:first-child)::before,
+            &:has(> .currency-section-title:last-child)::after {
+                display: none;
+            }
+
+            @include below("desktop") {
+                &:has(> .group-title:first-child)::before,
+                &:has(> .group-title:last-child)::after {
+                    display: block;
+                }
+            }
+        }
 
         .currency-section-title {
+            flex: 1 0 0;
+            align-self: flex-end;
+            margin-bottom: -5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            font-weight: 800;
             user-select: none;
+            z-index: 1;
+
+            &.group-title {
+                align-self: flex-start;
+                margin-top: -5px;
+                margin-bottom: 0;
+
+                @include below("desktop") {
+                    display: none;
+                }
+            }
+
+            &:first-child {
+                margin-right: calc(var(--display-gap) / 2);
+            }
+
+            &:last-child {
+                margin-left: calc(var(--display-gap) / 2);
+                text-align: right;
+            }
+        }
+
+        .generation-title {
+            min-width: 130px;
+            opacity: calc(var(--group-visibility) * var(--row-visibility));
+
+            .name-short {
+                display: none;
+            }
+
+            @media (width < $full-layout-width) {
+                min-width: auto;
+
+                .name {
+                    display: none;
+                }
+
+                .name-short {
+                    display: inline;
+                }
+            }
+
+            @include below("tablet") {
+                min-width: 15px;
+                font-size: 16px;
+                text-align: center;
+
+                .name-short {
+                    display: none;
+                }
+            }
+        }
+
+        currency-display {
+            --display-visibility: 1;
+            opacity: calc(var(--group-visibility) * var(--section-visibility) * var(--row-visibility) * var(--display-visibility));
+            transition: none;
+
+            @media (width < $full-layout-width) {
+                --width: 106px;
+                margin: 0 calc(var(--display-gap) / 2 + $display-outline);
+                padding-right: 5px;
+
+                .resource.particle {
+                    margin-right: 5px;
+                }
+            }
+
+            @include below("tablet") {
+                padding-left: 3px;
+
+                .resource.particle {
+                    margin-left: 3px;
+                }
+            }
         }
 
         .fermions {
@@ -68,109 +308,121 @@ footer.main-footer {
 
         .main {
             flex-grow: 1;
-            position: relative;
-
-            .currency-section-title {
-                text-transform: uppercase;
-                position: absolute;
-                top: 5px;
-                right: 5px;
-                font-weight: 800;
-                z-index: 1;
-            }
 
             .currency-section {
-                display: flex;
-                justify-content: center;
                 padding: 10px 5px;
-                position: relative;
                 height: 60px;
                 box-sizing: border-box;
-                transition: height 550ms ease, padding 550ms ease;
 
-                currency-display,
-                .currency-section-title {
-                    opacity: 1;
-                    transition: opacity 250ms linear 550ms;
+                @include below("tablet") {
+                    padding: 10px 0;
                 }
 
                 &.hidden {
                     height: 0;
-                    padding: 0 5px;
-                    transition: height 550ms ease 250ms, padding 550ms ease 250ms;
-                    pointer-events: none;
-
-                    currency-display,
-                    .currency-section-title {
-                        opacity: 0;
-                        transition: opacity 250ms linear;
-                    }
-                }
-
-                .currency-section-title {
-                    top: auto;
-                    right: auto;
-                    bottom: 5px;
-                    left: 5px;
+                    padding-top: 0;
+                    padding-bottom: 0;
                 }
             }
         }
 
         .secondary {
-            position: relative;
-            width: 500px;
-            transition: width 550ms ease;
 
-            currency-display {
-                opacity: 1;
-                transition: opacity 250ms linear 550ms;
-            }
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-content: start;
+            overflow: hidden;
+            --section-visibility: 1;
+            transition: grid-template-columns $section-resize ease, --section-visibility $fade linear $section-resize;
 
             &.hidden {
-                width: 0;
-                transition: width 550ms ease 250ms;
+                grid-template-columns: 0fr auto;
+                --section-visibility: 0;
+                transition: grid-template-columns $section-resize ease $fade, --section-visibility $fade linear;
                 pointer-events: none;
-                overflow: hidden;
+            }
 
-                .currency-section currency-display,
-                .currency-section.hidden currency-display {
-                    opacity: 0;
-                    transition: opacity 250ms linear;
-                }
+            currency-display {
+                transition:
+                    width $display-resize linear,
+                    padding $display-resize linear,
+                    margin $display-resize linear,
+                    --display-visibility $fade linear $display-resize;
+            }
+
+
+            currency-display.hidden,
+            .currency-section.hidden currency-display {
+                --display-visibility: 0;
+                width: 0;
+                padding-left: 0;
+                padding-right: 0;
+                margin: 0;
+                pointer-events: none;
+                transition:
+                    width $display-resize linear $fade,
+                    padding $display-resize linear $fade,
+                    margin $display-resize linear $fade,
+                    --display-visibility $fade linear;
             }
 
             .currency-section-title {
-                text-transform: uppercase;
-                position: absolute;
-                top: 5px;
-                left: 5px;
-                font-weight: 800;
-                z-index: 1;
+                margin-left: 5px;
             }
 
             .currency-section {
-                display: flex;
-                justify-content: center;
-                padding: 10px 5px;
-                position: relative;
-                transition: height 550ms ease, padding 550ms ease;
+                grid-column: 1 / -1;
+                min-width: 0;
+                overflow-x: clip;
+                padding: 10px 0;
 
                 &.hidden {
-                    height: 0;
-                    padding: 0 5px;
-                    transition: height 550ms ease 250ms, padding 550ms ease 250ms;
-                    pointer-events: none;
-
-                    currency-display {
-                        opacity: 0;
-                        transition: opacity 250ms linear;
-                    }
+                    padding: 0;
                 }
+            }
+        }
 
-                currency-display {
-                    opacity: 1;
-                    transition: opacity 250ms linear 550ms;
+        @include below("desktop") {
+            display: grid;
+            grid-template-columns: $group-toggle-width-active 1fr 0fr $group-toggle-width;
+            transition: grid-template-columns $group-resize ease $group-fade;
+
+            &[data-group="bosons"] {
+                grid-template-columns: $group-toggle-width 0fr 1fr $group-toggle-width-active;
+            }
+
+            &:has(> .bosons.hidden) {
+                grid-template-columns: $group-toggle-width-active 1fr 0fr 0;
+            }
+
+            .main,
+            .secondary {
+                min-width: 0;
+                overflow: auto hidden;
+                scrollbar-width: none;
+                -webkit-scrollbar-width: none;
+                &::-webkit-scrollbar {
+                    display: none;
                 }
+                transition: --group-visibility $group-fade linear ($group-fade + $group-resize);
+            }
+
+            @include below("tablet") {
+                .main .currency-section,
+                .secondary:has(> .currency-section:nth-of-type(2):not(.hidden)) .currency-section {
+                    min-width: $group-min-width;
+                }
+            }
+
+            &[data-group="fermions"] .group-toggle.fermions,
+            &[data-group="bosons"] .group-toggle.bosons {
+                cursor: default;
+            }
+
+            &[data-group="fermions"] .secondary,
+            &[data-group="bosons"] .main {
+                --group-visibility: 0;
+                transition: --group-visibility $group-fade linear;
             }
         }
     }

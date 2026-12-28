@@ -139,9 +139,8 @@
     "footer": {
       "fermions": "Fermions",
       "generations": {
-        "first": "Generation I",
-        "second": "Generation II",
-        "third": "Generation III"
+        "name": "Generation",
+        "nameShort": "Gen"
       },
       "quarks": {
         "up": {

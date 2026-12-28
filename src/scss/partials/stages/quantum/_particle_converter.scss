@@ -18,6 +18,10 @@ particle-converter {
     min-width: 450px;
     max-height: 160px;
 
+    @include below("tablet") {
+        border-radius: 0;
+    }
+
     &::after,
     &::before {
         position: absolute;
@@ -503,9 +507,5 @@ particle-converter {
                 @include gradient-quark-blue;
             }
         }
-    }
-
-    @media screen and (max-width: 1429px) {
-        
     }
 }
