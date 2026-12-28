@@ -42,6 +42,8 @@ class Game {
         UI.initialize();
 
         this.stages = [new QuantumStage()];
+
+        UI.enableTransitions();
     }
 
     private autoSave = () => {

@@ -43,7 +43,7 @@ export class StageTabElement extends HTMLElement {
             if (nav.classList.contains("disabled")) return;
             if (nav.classList.contains("locked")) {
                 nav.classList.remove("flash");
-                void nav.offsetWidth;
+                void nav.offsetWidth; // force style re-compute
                 nav.classList.add("flash");
                 return;
             }

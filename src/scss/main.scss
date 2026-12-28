@@ -17,6 +17,15 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
+body.no-transitions {
+    &,
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
+
 .field-wave {
     display: block;
     width: 100%;

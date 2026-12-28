@@ -81,6 +81,11 @@ export class UI {
         this.updateDarkMode();
     }
 
+    public static enableTransitions() {
+        void document.body.offsetWidth; // force style re-compute
+        document.body.classList.remove("no-transitions");
+    }
+
     public static registerCallback(input: string, callback: (state: boolean) => void) {
         if (!UI.callbacks[input]) {
             UI.callbacks[input] = [];
